@@ -1,6 +1,6 @@
-<!-- 1. Ẩn dụ thị giác & cấu trúc không gian: Bàn thí nghiệm kiến trúc toàn màn hình (Full-bleed Physics Workbench) lấy cảm hứng từ sổ tay kỹ thuật tối giản, thay thế hoàn toàn dashboard 2 cột bằng sân khấu thí nghiệm trung tâm, dải điều khiển phẳng bên dưới và ngăn kéo Sổ Lab trượt từ cạnh màn hình cho bảng số liệu và đồ thị. -->
-<!-- 2. Signature Feature: "Băng Ghi Ma Sát Thời Gian Thực" (Live Friction Strip-Chart) — cuộn băng ghi dao động cơ học chạy ngay dưới đường ray, vẽ đồng thời đường lực kéo F_kéo theo thời gian, đường tham chiếu F_ms và vùng dung sai trượt đều (±0,015 N), giúp học sinh thấy ngay khoảnh khắc lực kéo thắng ma sát nghỉ và đi vào trạng thái trượt đều. -->
-<!-- 3. Lý do giúp học sinh lớp 10 hiểu bài nhanh hơn: Màn hình chính chỉ giữ lại vật thí nghiệm, lực kế, vectơ lực và thanh điều khiển cốt lõi với chữ số tabular-nums và đường kẻ mảnh, loại bỏ nhiễu thị giác; chỉ dẫn ngữ cảnh 1 dòng xuất hiện đúng lúc khi thao tác sai giúp học sinh tự điều chỉnh lực kéo ngay trên sân khấu. -->
+<!-- 1. Ẩn dụ thị giác & cấu trúc không gian: Bàn thí nghiệm quang-cơ học tối giản (Editorial Physics Bench) chiếm trọn màn hình — lược bỏ toàn bộ thanh thông số rời rạc để dồn sự chú ý vào sân khấu thí nghiệm trung tâm với vật liệu gỗ/giấy chân thực, một dải điều khiển tinh gọn duy nhất phía dưới và Sổ Lab trượt từ cạnh màn hình cho bảng số liệu và đồ thị. -->
+<!-- 2. Signature Feature: "Thước Đích Ma Sát & Băng Ghi Tích Hợp" (Integrated Target Track & Live Strip-Chart) — kết hợp vạch đánh dấu vùng trượt đều (±0,015 N) ngay trên thanh trượt lực kéo với băng ghi lực-thời gian siêu mảnh gắn liền dưới mặt bàn thí nghiệm, giúp học sinh nhìn thấy tức thì mối liên hệ giữa thao tác kéo tay và trạng thái cân bằng lực. -->
+<!-- 3. Lý do giúp học sinh lớp 10 hiểu bài nhanh hơn: Mọi con số dư thừa và chú thích kỹ thuật rối mắt được cắt bỏ; học sinh chỉ cần nhìn 1 vật, 1 lực kế rõ nét, 1 trạng thái chuyển động và 1 nút Ghi kết quả sáng lên đúng lúc đạt TRƯỢT ĐỀU, thao tác mượt trên cả chuột lẫn cảm ứng mà không cần đọc hướng dẫn dài. -->
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -9,20 +9,26 @@
   <title>Bài 18: Độ lớn lực ma sát trượt — Vật lý 10</title>
   <style>
     :root {
-      --bg: #f6f4ef;
-      --bg-elevated: #fbfaf7;
-      --bg-track: #ece8df;
-      --ink: #181815;
-      --ink-muted: #646057;
-      --line: #d6d0c4;
-      --line-strong: #b4aca0;
-      --accent: #c84b31;
-      --steady: #1e4d6b;
-      --vector-n: #2d6a4f;
-      --vector-p: #5c574f;
-      --warn: #a63a24;
-      --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+      --bg: #141619;
+      --paper: #1c1f24;
+      --surface-line: #2a2f37;
+      --surface-line-strong: #3d4450;
+      --ink: #e8e4dc;
+      --ink-soft: #a0a6ad;
+      --ink-faint: #6d747d;
+      --accent: #d96b52;
+      --steady: #4ea8a6;
+      --steady-bg: rgba(78, 168, 166, 0.16);
+      --warn: #d99b43;
+      --vec-pull: #d96b52;
+      --vec-fric: #4ea8a6;
+      --vec-norm: #6bb58b;
+      --vec-grav: #b4afa6;
+      --font-ui: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-pill: 999px;
     }
 
     * {
@@ -34,7 +40,7 @@
       padding: 0;
       background: var(--bg);
       color: var(--ink);
-      font-family: var(--font-sans);
+      font-family: var(--font-ui);
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
@@ -50,100 +56,487 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Top Architectural Bar */
-    .topbar {
+    /* Compact Header */
+    .header {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 16px 24px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 12px 24px;
-      border-bottom: 1px solid var(--line);
-      background: var(--bg);
+      gap: 16px;
       flex-wrap: wrap;
     }
 
-    .brand {
+    .title-group {
       display: flex;
-      align-items: baseline;
-      gap: 12px;
+      flex-direction: column;
+      gap: 2px;
       min-width: 0;
     }
 
-    .brand-tag {
-      font-family: var(--font-mono);
+    .eyebrow {
       font-size: 11px;
+      font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--ink-muted);
-      border-right: 1px solid var(--line-strong);
-      padding-right: 12px;
-      white-space: nowrap;
+      color: var(--ink-soft);
     }
 
-    .brand-title {
+    .title {
       margin: 0;
-      font-size: 16px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.25;
     }
 
-    .topbar-controls {
+    .header-actions {
       display: flex;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
     }
 
-    .segmented {
+    .tab-group {
       display: inline-flex;
-      border: 1px solid var(--line-strong);
-      background: var(--bg-elevated);
+      background: #22262d;
+      padding: 3px;
+      border-radius: var(--radius-pill);
     }
 
-    .seg-btn {
+    .tab-btn {
       appearance: none;
       border: 0;
       background: transparent;
-      color: var(--ink-muted);
-      font-family: var(--font-sans);
+      color: var(--ink-soft);
+      font-family: inherit;
       font-size: 13px;
-      font-weight: 500;
-      padding: 0 14px;
-      min-height: 40px;
+      font-weight: 600;
+      padding: 0 16px;
+      min-height: 36px;
+      border-radius: var(--radius-pill);
       cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease;
+      transition: background-color 0.18s ease, color 0.18s ease;
       white-space: nowrap;
     }
 
-    .seg-btn + .seg-btn {
-      border-left: 1px solid var(--line);
-    }
-
-    .seg-btn.active {
-      background: var(--ink);
-      color: var(--bg);
-    }
-
-    .btn {
-      appearance: none;
-      border: 1px solid var(--line-strong);
-      background: var(--bg-elevated);
+    .tab-btn.active {
+      background: var(--paper);
       color: var(--ink);
-      font-family: var(--font-sans);
+    }
+
+    .btn-notebook {
+      appearance: none;
+      border: 1px solid var(--surface-line-strong);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: inherit;
       font-size: 13px;
-      font-weight: 500;
-      padding: 0 14px;
+      font-weight: 600;
+      padding: 0 16px;
       min-height: 42px;
-      min-width: 42px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-notebook:hover {
+      border-color: var(--ink);
+    }
+
+    .count-badge {
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Main Container */
+    .main {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Hero Stage Canvas */
+    .stage-frame {
+      position: relative;
+      background: var(--paper);
+      border: 1px solid var(--surface-line-strong);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    /* Floating Minimal HUD inside stage */
+    .stage-hud-top {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+      z-index: 5;
+      flex-wrap: wrap;
+    }
+
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(28, 31, 36, 0.92);
+      border: 1px solid var(--surface-line-strong);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ink-faint);
+      transition: background-color 0.2s ease;
+    }
+
+    .status-chip[data-state="STEADY"] {
+      background: rgba(78, 168, 166, 0.15);
+      border-color: var(--steady);
+      color: var(--steady);
+    }
+    .status-chip[data-state="STEADY"] .status-dot {
+      background: var(--steady);
+    }
+
+    .status-chip[data-state="ACCEL"] {
+      background: rgba(217, 107, 82, 0.15);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .status-chip[data-state="ACCEL"] .status-dot {
+      background: var(--accent);
+    }
+
+    .status-chip[data-state="DECEL"] {
+      background: rgba(217, 155, 67, 0.15);
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+    .status-chip[data-state="DECEL"] .status-dot {
+      background: var(--warn);
+    }
+
+    .vel-readout {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      background: rgba(28, 31, 36, 0.85);
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .formula-chip {
+      font-size: 13px;
+      color: var(--ink-soft);
+      background: rgba(28, 31, 36, 0.92);
+      border: 1px solid var(--surface-line);
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+    }
+
+    .formula-chip strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .toggle-vec {
+      appearance: none;
+      border: 1px solid var(--surface-line-strong);
+      background: rgba(28, 31, 36, 0.94);
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 0 12px;
+      min-height: 36px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-vec.is-on {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--paper);
+    }
+
+    #labStage {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 220px;
+      max-height: 370px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Integrated Sleek Strip-Chart attached to bottom edge of bench */
+    .strip-band {
+      position: relative;
+      border-top: 1px solid var(--surface-line);
+      background: #171a1f;
+      padding: 0;
+    }
+
+    #stripChart {
+      display: block;
+      width: 100%;
+      height: 58px;
+    }
+
+    .strip-caption {
+      position: absolute;
+      top: 5px;
+      left: 12px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+      pointer-events: none;
+    }
+
+    /* Unified Clean Control Rail (no cluttered boxes) */
+    .control-rail {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 2px 0;
+    }
+
+    .rail-row-primary {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: center;
+    }
+
+    /* Force Slider with Integrated Target Marker */
+    .force-control {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .force-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .force-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .force-big {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .force-big small {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin-left: 2px;
+    }
+
+    .slider-shell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nudge-btn {
+      appearance: none;
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 1px solid var(--surface-line-strong);
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nudge-btn:hover {
+      border-color: var(--ink);
+      background: #282c34;
+    }
+
+    .nudge-btn:active {
+      transform: scale(0.95);
+    }
+
+    .track-container {
+      position: relative;
+      flex: 1;
+      height: 42px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Visual sweet-spot zone directly behind slider track */
+    .track-sweet-spot {
+      position: absolute;
+      height: 12px;
+      background: rgba(78, 168, 166, 0.28);
+      border-left: 2px solid var(--steady);
+      border-right: 2px solid var(--steady);
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 1;
+      transition: left 0.2s ease, width 0.2s ease;
+    }
+
+    input[type="range"]#forceSlider {
+      -webkit-appearance: none;
+      appearance: none;
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 42px;
+      background: transparent;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    input[type="range"]#forceSlider::-webkit-slider-runnable-track {
+      height: 4px;
+      background: var(--surface-line-strong);
+      border-radius: 2px;
+    }
+
+    input[type="range"]#forceSlider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--ink);
+      border: 3px solid var(--paper);
+      outline: 1.5px solid var(--ink);
+      margin-top: -10px;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    input[type="range"]#forceSlider.is-steady::-webkit-slider-thumb {
+      background: var(--steady);
+      outline-color: var(--steady);
+    }
+
+    input[type="range"]#forceSlider::-moz-range-track {
+      height: 4px;
+      background: var(--surface-line-strong);
+      border-radius: 2px;
+    }
+
+    input[type="range"]#forceSlider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--ink);
+      border: 3px solid var(--paper);
+      outline: 1.5px solid var(--ink);
+    }
+
+    .track-scale-notes {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--ink-faint);
+      padding: 0 52px;
+      margin-top: -4px;
+    }
+
+    /* Action Buttons */
+    .actions {
+      display: flex;
+      align-items: center;
       gap: 8px;
-      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--surface-line-strong);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 0 18px;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
       white-space: nowrap;
     }
 
@@ -157,342 +550,120 @@
 
     .btn-primary {
       background: var(--ink);
-      color: var(--bg);
       border-color: var(--ink);
+      color: var(--paper);
+      min-width: 108px;
     }
 
     .btn-primary:hover {
-      background: #2f2f2a;
+      background: #d9d4cb;
     }
 
-    .btn-accent {
-      background: var(--steady);
-      color: #ffffff;
-      border-color: var(--steady);
-    }
-
-    .btn-accent:hover {
-      background: #173d55;
-    }
-
-    .btn.is-active {
-      background: var(--ink);
-      color: var(--bg);
-      border-color: var(--ink);
-    }
-
-    .badge-count {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      padding: 2px 6px;
-      border: 1px solid currentColor;
-      line-height: 1.2;
-    }
-
-    /* Main Spatial Workbench */
-    .workbench {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      max-width: 1440px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 0 24px 20px;
-    }
-
-    /* Live Telemetry Strip (No boxed cards, pure hairline typography) */
-    .telemetry-strip {
-      display: grid;
-      grid-template-columns: auto 1fr auto auto;
-      align-items: center;
-      gap: 20px;
-      padding: 14px 0;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .state-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 6px 12px;
-      border: 1px solid var(--line-strong);
-      color: var(--ink);
-      background: var(--bg-elevated);
-      min-width: 132px;
-      justify-content: center;
-    }
-
-    .state-dot {
-      width: 8px;
-      height: 8px;
-      background: var(--ink-muted);
-    }
-
-    .state-pill[data-state="STEADY"] {
+    .btn-record {
+      background: var(--paper);
       border-color: var(--steady);
       color: var(--steady);
-      background: #edf3f7;
     }
-    .state-pill[data-state="STEADY"] .state-dot {
+
+    .btn-record.ready {
       background: var(--steady);
+      border-color: var(--steady);
+      color: #101415;
     }
 
-    .state-pill[data-state="ACCEL"] {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: #faeeeb;
-    }
-    .state-pill[data-state="ACCEL"] .state-dot {
-      background: var(--accent);
-    }
-
-    .state-pill[data-state="DECEL"] {
-      border-color: #8a5a19;
-      color: #8a5a19;
-      background: #f8f2e6;
-    }
-    .state-pill[data-state="DECEL"] .state-dot {
-      background: #8a5a19;
-    }
-
-    .formula-live {
-      font-family: var(--font-mono);
-      font-size: 13px;
-      color: var(--ink-muted);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .formula-live strong {
-      color: var(--ink);
-      font-weight: 600;
-    }
-
-    .metric-inline {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-      border-left: 1px solid var(--line);
-      padding-left: 18px;
-    }
-
-    .metric-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--ink-muted);
-    }
-
-    .metric-val {
-      font-size: 20px;
-      font-weight: 600;
-      color: var(--ink);
-    }
-
-    /* Stage Area */
-    .stage-wrap {
-      position: relative;
-      width: 100%;
-      border-bottom: 1px solid var(--line);
-      background: var(--bg-elevated);
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    #labStage {
-      display: block;
-      width: 100%;
-      height: auto;
-      max-height: 360px;
-      touch-action: none;
-    }
-
-    /* Signature Feature: Live Friction Strip-Chart */
-    .strip-section {
-      border-bottom: 1px solid var(--line);
-      background: var(--bg);
-      padding: 8px 0 10px;
-    }
-
-    .strip-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 6px;
-      font-size: 11px;
-      color: var(--ink-muted);
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .strip-legend {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .legend-swatch {
-      width: 14px;
-      height: 2px;
-      background: var(--ink);
-    }
-
-    .legend-swatch.dashed {
-      background: repeating-linear-gradient(90deg, var(--accent) 0 4px, transparent 4px 7px);
-    }
-
-    .legend-swatch.band {
-      height: 8px;
-      background: rgba(30, 77, 107, 0.18);
-      border: 1px solid rgba(30, 77, 107, 0.4);
-    }
-
-    #stripChart {
-      display: block;
-      width: 100%;
-      height: 84px;
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-      background: var(--bg-elevated);
-    }
-
-    /* Core Controls Dock */
-    .controls-dock {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr auto;
-      gap: 20px;
-      padding: 16px 0 12px;
-      align-items: end;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .control-group {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .control-label-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .control-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--ink-muted);
-      font-weight: 600;
-    }
-
-    .slider-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      flex: 1;
-      height: 40px;
+    .btn-ghost {
+      border-color: transparent;
       background: transparent;
-      cursor: pointer;
-      margin: 0;
+      color: var(--ink-soft);
+      padding: 0 12px;
     }
 
-    input[type="range"]::-webkit-slider-runnable-track {
-      height: 3px;
-      background: var(--line-strong);
+    .btn-ghost:hover {
+      border-color: var(--surface-line-strong);
+      color: var(--ink);
     }
 
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 22px;
-      height: 22px;
-      background: var(--ink);
-      border: 2px solid var(--bg);
-      outline: 1px solid var(--ink);
-      margin-top: -10px;
-    }
-
-    input[type="range"]::-moz-range-track {
-      height: 3px;
-      background: var(--line-strong);
-    }
-
-    input[type="range"]::-moz-range-thumb {
-      width: 22px;
-      height: 22px;
-      border-radius: 0;
-      background: var(--ink);
-      border: 2px solid var(--bg);
-      outline: 1px solid var(--ink);
-    }
-
-    .action-row {
+    /* Secondary Row: Variable Toggle + Single Calm Hint */
+    .rail-row-secondary {
       display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--surface-line);
       flex-wrap: wrap;
     }
 
-    /* 1-line Contextual Micro-Hint */
-    .micro-hint {
-      padding: 10px 0;
-      font-size: 13px;
-      color: var(--ink-muted);
+    .var-picker {
       display: flex;
       align-items: center;
       gap: 10px;
-      min-height: 40px;
+      flex-wrap: wrap;
     }
 
-    .micro-hint[data-tone="warn"] {
-      color: var(--warn);
-      font-weight: 500;
+    .var-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
     }
 
-    .micro-hint[data-tone="steady"] {
+    .pill-switch {
+      display: inline-flex;
+      background: #22262d;
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      gap: 2px;
+    }
+
+    .pill-opt {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 0 14px;
+      min-height: 36px;
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .pill-opt.active {
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .hint-line {
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin: 0;
+      line-height: 1.4;
+      flex: 1;
+      text-align: right;
+      min-width: 240px;
+    }
+
+    .hint-line[data-tone="steady"] {
       color: var(--steady);
-      font-weight: 500;
+      font-weight: 600;
     }
 
-    .hint-prefix {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding: 2px 6px;
-      border: 1px solid currentColor;
-      flex-shrink: 0;
+    .hint-line[data-tone="warn"] {
+      color: var(--accent);
+      font-weight: 600;
     }
 
     /* Slide-Over Lab Notebook Drawer */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(24, 24, 21, 0.25);
+      background: rgba(0, 0, 0, 0.55);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.22s ease;
       z-index: 40;
     }
 
@@ -501,107 +672,106 @@
       pointer-events: auto;
     }
 
-    .lab-drawer {
+    .drawer {
       position: fixed;
       top: 0;
       right: 0;
       bottom: 0;
-      width: min(560px, 100vw);
-      background: var(--bg);
-      border-left: 1px solid var(--ink);
+      width: min(540px, 100vw);
+      background: var(--paper);
+      border-left: 1px solid var(--surface-line-strong);
       transform: translateX(100%);
-      transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 50;
       display: flex;
       flex-direction: column;
     }
 
-    .lab-drawer.open {
+    .drawer.open {
       transform: translateX(0);
     }
 
-    .drawer-header {
+    .drawer-head {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--surface-line);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 20px;
-      border-bottom: 1px solid var(--line);
+      gap: 12px;
     }
 
     .drawer-title {
       margin: 0;
-      font-size: 15px;
-      font-weight: 600;
+      font-size: 16px;
+      font-weight: 700;
     }
 
     .drawer-body {
       flex: 1;
       overflow-y: auto;
-      padding: 20px;
+      padding: 20px 22px;
       display: flex;
       flex-direction: column;
       gap: 20px;
     }
 
-    .drawer-subhead {
+    .sec-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 8px;
       margin-bottom: 10px;
     }
 
-    .drawer-subhead h3 {
+    .sec-head h3 {
       margin: 0;
-      font-size: 13px;
+      font-size: 12px;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+      color: var(--ink-soft);
     }
 
-    table.lab-table {
+    table.data-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13px;
+      font-size: 13.5px;
     }
 
-    table.lab-table th,
-    table.lab-table td {
+    table.data-table th,
+    table.data-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--surface-line);
       text-align: left;
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--line);
     }
 
-    table.lab-table th {
+    table.data-table th {
       font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: var(--ink-muted);
-      font-weight: 600;
-      border-bottom: 1px solid var(--line-strong);
+      color: var(--ink-soft);
+      font-weight: 700;
+      border-bottom: 1.5px solid var(--surface-line-strong);
     }
 
-    table.lab-table td.num,
-    table.lab-table th.num {
+    table.data-table .num {
       text-align: right;
     }
 
-    .conclusion-box {
-      border-left: 2px solid var(--steady);
-      padding: 10px 14px;
-      background: var(--bg-elevated);
-      font-size: 13px;
+    .conclusion {
+      padding: 14px 16px;
+      border-left: 3px solid var(--steady);
+      background: rgba(78, 168, 166, 0.12);
+      font-size: 13.5px;
       line-height: 1.55;
       color: var(--ink);
     }
 
-    .chart-wrap {
+    .chart-box {
       position: relative;
-      border: 1px solid var(--line);
-      background: var(--bg-elevated);
-      padding: 10px;
+      background: #16181d;
+      border: 1px solid var(--surface-line);
+      border-radius: var(--radius-sm);
+      padding: 12px;
     }
 
     #fnChart {
@@ -610,26 +780,28 @@
       height: 220px;
     }
 
-    .chart-tooltip {
+    .chart-tip {
       position: absolute;
       pointer-events: none;
       background: var(--ink);
-      color: var(--bg);
+      color: var(--paper);
       font-family: var(--font-mono);
-      font-size: 11px;
-      padding: 4px 8px;
+      font-size: 11.5px;
+      padding: 5px 9px;
+      border-radius: 4px;
       display: none;
       white-space: nowrap;
     }
 
-    /* Student Identity Fixed Tag */
-    .student-tag {
+    /* Fixed Student Identity Card */
+    .student-card {
       position: fixed;
       right: 16px;
       bottom: 14px;
-      background: var(--bg);
-      border: 1px solid var(--line-strong);
-      padding: 8px 12px;
+      background: var(--paper);
+      border: 1px solid var(--surface-line-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 13px;
       font-size: 11.5px;
       line-height: 1.45;
       color: var(--ink);
@@ -637,313 +809,324 @@
       pointer-events: none;
     }
 
-    .student-tag div {
+    .student-card div {
       white-space: nowrap;
     }
 
-    /* Responsive Rules (320px to 4K) */
-    @media (max-width: 960px) {
-      .telemetry-strip {
-        grid-template-columns: 1fr 1fr;
-        gap: 10px 14px;
-      }
-      .formula-live {
-        grid-column: 1 / -1;
-        order: 3;
-      }
-      .metric-inline {
-        border-left: 0;
-        padding-left: 0;
-      }
-      .controls-dock {
+    /* Responsive Breakpoints (320px to 4K) */
+    @media (max-width: 900px) {
+      .rail-row-primary {
         grid-template-columns: 1fr;
         gap: 14px;
       }
+      .actions {
+        width: 100%;
+      }
+      .actions .btn {
+        flex: 1 1 auto;
+      }
+      .hint-line {
+        text-align: left;
+        min-width: 0;
+        width: 100%;
+      }
     }
 
-    @media (max-width: 767px) {
-      .topbar {
-        padding: 10px 14px;
+    @media (max-width: 680px) {
+      .header {
+        padding: 12px 14px 8px;
       }
-      .workbench {
-        padding: 0 14px 16px;
-      }
-      .brand-tag {
-        display: none;
-      }
-      .brand-title {
-        font-size: 14px;
-      }
-      .telemetry-strip {
-        grid-template-columns: 1fr 1fr;
-        padding: 10px 0;
-      }
-      .state-pill {
-        grid-column: 1 / -1;
-        justify-content: flex-start;
-      }
-      .metric-val {
+      .title {
         font-size: 17px;
       }
-      .action-row .btn {
+      .main {
+        padding: 0 14px 18px;
+        gap: 14px;
+      }
+      .stage-hud-top {
+        position: static;
+        padding: 10px 12px 4px;
+        background: var(--paper);
+        border-bottom: 1px solid var(--surface-line);
+      }
+      .formula-chip {
+        display: none;
+      }
+      .track-scale-notes {
+        padding: 0 46px;
+      }
+      .actions .btn {
         flex: 1 1 calc(50% - 4px);
       }
-      .lab-drawer {
+      .drawer {
         top: auto;
         left: 0;
         right: 0;
         bottom: 0;
         width: 100%;
-        height: 85vh;
+        height: 82vh;
         border-left: 0;
         border-top: 1px solid var(--ink);
+        border-radius: 14px 14px 0 0;
         transform: translateY(100%);
       }
-      .lab-drawer.open {
+      .drawer.open {
         transform: translateY(0);
       }
-      /* On mobile, dock student tag cleanly in document flow at bottom so it never covers controls */
-      .student-tag {
+      /* Keep student card cleanly at end of flow on mobile */
+      .student-card {
         position: static;
-        margin: 8px 14px 16px;
+        margin: 4px 14px 16px;
         width: fit-content;
         pointer-events: auto;
-      }
-    }
-
-    @media (min-width: 768px) {
-      .workbench {
-        padding-bottom: 76px;
       }
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-tag">Vật lý 10 · Bài 18</span>
-      <h1 class="brand-title">Độ lớn lực ma sát trượt</h1>
+  <header class="header">
+    <div class="title-group">
+      <span class="eyebrow">Vật lý 10 · Bài 18</span>
+      <h1 class="title">Độ lớn lực ma sát trượt</h1>
     </div>
-    <div class="topbar-controls">
-      <div class="segmented" role="tablist" aria-label="Chọn thí nghiệm">
-        <button type="button" class="seg-btn active" id="tabExp1" role="tab" aria-selected="true">TN 1: Bề mặt</button>
-        <button type="button" class="seg-btn" id="tabExp2" role="tab" aria-selected="false">TN 2: Áp lực</button>
+    <div class="header-actions">
+      <div class="tab-group" role="tablist" aria-label="Chọn thí nghiệm">
+        <button type="button" class="tab-btn active" id="tabExp1" role="tab" aria-selected="true">TN 1: Bề mặt</button>
+        <button type="button" class="tab-btn" id="tabExp2" role="tab" aria-selected="false">TN 2: Áp lực</button>
       </div>
-      <button type="button" class="btn is-active" id="btnVectors" aria-pressed="true">Vectơ lực: Bật</button>
-      <button type="button" class="btn" id="btnOpenDrawer">
-        Sổ Lab <span class="badge-count" id="recordCount">0</span>
+      <button type="button" class="btn-notebook" id="btnOpenDrawer">
+        Sổ Lab <span class="count-badge" id="recordCount">0</span>
       </button>
     </div>
   </header>
 
-  <main class="workbench">
-    <section class="telemetry-strip" aria-label="Thông số trực tiếp">
-      <div class="state-pill" id="statePill" data-state="READY">
-        <span class="state-dot" aria-hidden="true"></span>
-        <span id="stateText">Sẵn sàng</span>
+  <main class="main">
+    <!-- Hero Physics Workbench Stage -->
+    <section class="stage-frame" aria-label="Sân khấu thí nghiệm">
+      <div class="stage-hud-top">
+        <div class="hud-left">
+          <div class="status-chip" id="statusChip" data-state="READY">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="statusText">Sẵn sàng</span>
+          </div>
+          <span class="vel-readout num" id="velReadout">v = 0,00 m/s</span>
+        </div>
+        <div class="hud-right">
+          <div class="formula-chip num" id="formulaChip">
+            F<sub>ms</sub> = <strong>0,25</strong> × <strong>0,60</strong> = <strong>0,15 N</strong>
+          </div>
+          <button type="button" class="toggle-vec is-on" id="btnVectors" aria-pressed="true">Vectơ lực</button>
+        </div>
       </div>
-      <div class="formula-live" id="formulaLive">
-        F<sub>ms</sub> = μ · N = <strong>0,25</strong> × <strong>0,60</strong> = <strong>0,15 N</strong>
-      </div>
-      <div class="metric-inline">
-        <span class="metric-label">Lực kế</span>
-        <span class="metric-val num" id="readoutForce">0,00 N</span>
-      </div>
-      <div class="metric-inline">
-        <span class="metric-label">Vận tốc</span>
-        <span class="metric-val num" id="readoutVel">0,00 m/s</span>
-      </div>
-    </section>
 
-    <section class="stage-wrap" aria-label="Sân khấu thí nghiệm">
-      <svg id="labStage" viewBox="0 0 1000 320" preserveAspectRatio="xMidYMid meet">
+      <svg id="labStage" viewBox="0 0 1000 310" preserveAspectRatio="xMidYMid meet">
         <defs>
-          <marker id="arrowPull" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#c84b31" />
+          <!-- Subtle natural material gradients -->
+          <linearGradient id="woodBlockGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#b58d5e" />
+            <stop offset="55%" stop-color="#9e7649" />
+            <stop offset="100%" stop-color="#876138" />
+          </linearGradient>
+          <linearGradient id="woodTableGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3c3329" />
+            <stop offset="100%" stop-color="#2e2720" />
+          </linearGradient>
+          <linearGradient id="paperTrackGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#353942" />
+            <stop offset="100%" stop-color="#2a2d35" />
+          </linearGradient>
+          <linearGradient id="dynamoCaseGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2c313a" />
+            <stop offset="50%" stop-color="#242830" />
+            <stop offset="100%" stop-color="#1e2128" />
+          </linearGradient>
+          <marker id="arrPull" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#d96b52" />
           </marker>
-          <marker id="arrowFric" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#1e4d6b" />
+          <marker id="arrFric" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#4ea8a6" />
           </marker>
-          <marker id="arrowNorm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#2d6a4f" />
+          <marker id="arrNorm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#6bb58b" />
           </marker>
-          <marker id="arrowGrav" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#5c574f" />
+          <marker id="arrGrav" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#b4afa6" />
           </marker>
-          <clipPath id="surfaceClip">
-            <rect x="30" y="246" width="940" height="44" />
+          <clipPath id="trackClip">
+            <rect x="0" y="246" width="1000" height="44" />
           </clipPath>
         </defs>
 
-        <!-- Background faint grid -->
-        <g stroke="#ebe6dc" stroke-width="1">
-          <line x1="30" y1="60" x2="970" y2="60" />
-          <line x1="30" y1="120" x2="970" y2="120" />
-          <line x1="30" y1="180" x2="970" y2="180" />
-          <line x1="200" y1="20" x2="200" y2="246" />
-          <line x1="400" y1="20" x2="400" y2="246" />
-          <line x1="600" y1="20" x2="600" y2="246" />
-          <line x1="800" y1="20" x2="800" y2="246" />
+        <!-- Clean architectural horizon grid -->
+        <g stroke="#252931" stroke-width="1">
+          <line x1="0" y1="86" x2="1000" y2="86" />
+          <line x1="0" y1="166" x2="1000" y2="166" />
+          <line x1="200" y1="0" x2="200" y2="246" />
+          <line x1="400" y1="0" x2="400" y2="246" />
+          <line x1="600" y1="0" x2="600" y2="246" />
+          <line x1="800" y1="0" x2="800" y2="246" />
         </g>
 
-        <!-- Contact Surface -->
-        <rect id="surfaceRect" x="30" y="246" width="940" height="44" fill="#e5d7be" stroke="#181815" stroke-width="1.5" />
-        <g id="surfacePattern" clip-path="url(#surfaceClip)"></g>
-        <text id="surfaceLabel" x="42" y="274" font-size="12" font-family="ui-monospace, monospace" fill="#181815" font-weight="600">BỀ MẶT: GỖ (μ = 0,25)</text>
+        <!-- Contact Surface Bench -->
+        <rect id="surfaceRect" x="0" y="246" width="1000" height="44" fill="url(#woodTableGrad)" />
+        <line x1="0" y1="246" x2="1000" y2="246" stroke="#525864" stroke-width="1.5" />
+        <g id="surfacePattern" clip-path="url(#trackClip)"></g>
+        <text id="surfaceLabel" x="20" y="274" font-size="11.5" font-family="ui-monospace, monospace" font-weight="700" fill="#c9c2b6">BỀ MẶT GỖ · μ = 0,25</text>
 
-        <!-- Block Group -->
+        <!-- Soft contact shadow beneath block -->
+        <rect id="blockShadow" x="134" y="244" width="110" height="5" fill="rgba(0,0,0,0.42)" />
+
+        <!-- Stacked Wooden Blocks -->
         <g id="blockGroup" transform="translate(130, 246)">
-          <!-- Stacked blocks injected by JS -->
           <g id="blocksContainer"></g>
-          <!-- Hook on right side of bottom block -->
-          <circle cx="110" cy="-21" r="4" fill="none" stroke="#181815" stroke-width="2" />
+          <!-- Brass hook -->
+          <path d="M 110 -22 L 118 -22 A 4 4 0 0 1 118 -14 L 110 -14" fill="none" stroke="#c8b08a" stroke-width="2" />
         </g>
 
-        <!-- Connecting String + Spring Dynamometer (Draggable) -->
+        <!-- Draggable Spring Dynamometer -->
         <g id="dynamometerGroup" style="cursor: grab;">
-          <line id="hookString" x1="244" y1="225" x2="290" y2="225" stroke="#181815" stroke-width="1.8" />
-          <!-- Spring inside housing -->
-          <g id="dynamoBody" transform="translate(290, 225)">
-            <!-- Invisible hit target >= 44px height for easy touch/mouse drag -->
-            <rect x="-10" y="-26" width="230" height="52" fill="transparent" />
-            <!-- Outer casing -->
-            <rect x="0" y="-18" width="166" height="36" fill="#fbfaf7" stroke="#181815" stroke-width="1.5" />
-            <!-- Scale ticks 0.00 to 1.00 N -->
+          <line id="hookString" x1="252" y1="226" x2="300" y2="226" stroke="#b5bac2" stroke-width="2" />
+          <g id="dynamoBody" transform="translate(300, 226)">
+            <!-- Wide touch target -->
+            <rect x="-12" y="-32" width="248" height="64" fill="transparent" />
+            <!-- Casing -->
+            <rect x="0" y="-20" width="182" height="40" rx="6" fill="url(#dynamoCaseGrad)" stroke="#5b6370" stroke-width="1.5" />
+            <!-- Inner scale window -->
+            <rect x="14" y="-12" width="154" height="24" rx="3" fill="#171a20" stroke="#3c434f" stroke-width="1" />
+            <!-- Ticks -->
             <g id="scaleTicks"></g>
             <!-- Spring coil -->
-            <path id="springCoil" d="" fill="none" stroke="#646057" stroke-width="1.5" />
-            <!-- Indicator needle -->
-            <line id="dynamoNeedle" x1="28" y1="-15" x2="28" y2="15" stroke="#c84b31" stroke-width="2.5" />
-            <!-- Handle ring -->
-            <rect x="166" y="-8" width="22" height="16" fill="#ece8df" stroke="#181815" stroke-width="1.5" />
-            <circle cx="198" cy="0" r="10" fill="none" stroke="#181815" stroke-width="2" />
-            <!-- Live value tag above dynamometer -->
-            <text id="dynamoTag" x="83" y="-26" text-anchor="middle" font-size="12" font-family="ui-monospace, monospace" fill="#181815" font-weight="600">0,00 N (Kéo trực tiếp)</text>
+            <path id="springCoil" d="" fill="none" stroke="#9aa0a8" stroke-width="1.6" stroke-linejoin="round" />
+            <!-- Pointer needle -->
+            <line id="dynamoNeedle" x1="28" y1="-15" x2="28" y2="15" stroke="#d96b52" stroke-width="2.5" stroke-linecap="round" />
+            <!-- Brass handle -->
+            <rect x="182" y="-8" width="20" height="16" rx="2" fill="#9e7f52" stroke="#c8b08a" stroke-width="1.2" />
+            <circle cx="212" cy="0" r="10" fill="none" stroke="#b8bec8" stroke-width="2.2" />
+            <!-- Clean floating reading above casing -->
+            <text id="dynamoReading" x="91" y="-28" text-anchor="middle" font-size="13" font-family="ui-monospace, monospace" font-weight="700" fill="#e8e4dc">0,00 N</text>
           </g>
         </g>
 
-        <!-- Force Vectors Layer -->
+        <!-- Vector Force Layer -->
         <g id="vectorsLayer"></g>
       </svg>
-    </section>
 
-    <!-- Signature Feature: Live Mechanical Strip-Chart -->
-    <section class="strip-section" aria-label="Băng ghi ma sát thời gian thực">
-      <div class="strip-header">
-        <span>Băng ghi ma sát thời gian thực (F<sub>kéo</sub> theo t)</span>
-        <div class="strip-legend">
-          <span class="legend-item"><span class="legend-swatch"></span> F<sub>kéo</sub></span>
-          <span class="legend-item"><span class="legend-swatch dashed"></span> F<sub>ms</sub> mục tiêu</span>
-          <span class="legend-item"><span class="legend-swatch band"></span> Vùng trượt đều (±0,015 N)</span>
-        </div>
-      </div>
-      <canvas id="stripChart"></canvas>
-    </section>
-
-    <!-- Core Controls Dock -->
-    <section class="controls-dock" aria-label="Điều khiển thí nghiệm">
-      <div class="control-group">
-        <div class="control-label-row">
-          <label class="control-label" for="forceSlider">Lực kéo (0,00 – 1,00 N · ĐCNN 0,01 N)</label>
-          <span class="num" id="sliderValueText" style="font-size: 13px; font-weight: 600;">0,00 N</span>
-        </div>
-        <div class="slider-row">
-          <button type="button" class="btn" id="btnForceMinus" aria-label="Giảm 0,01 N">−0,01</button>
-          <input type="range" id="forceSlider" min="0" max="100" step="1" value="0" />
-          <button type="button" class="btn" id="btnForcePlus" aria-label="Tăng 0,01 N">+0,01</button>
-        </div>
-      </div>
-
-      <div class="control-group" id="varSelectorGroup">
-        <span class="control-label" id="varSelectorLabel">Bề mặt tiếp xúc (1 khối gỗ · N = 0,60 N)</span>
-        <div class="segmented" id="surfaceToggle" role="group" aria-label="Chọn bề mặt">
-          <button type="button" class="seg-btn active" data-surface="wood">Gỗ (μ = 0,25)</button>
-          <button type="button" class="seg-btn" data-surface="paper">Giấy (μ = 0,45)</button>
-        </div>
-        <div class="segmented" id="blocksToggle" role="group" aria-label="Chọn số khối gỗ" style="display: none;">
-          <button type="button" class="seg-btn active" data-blocks="1">1 khối (0,60 N)</button>
-          <button type="button" class="seg-btn" data-blocks="2">2 khối (1,20 N)</button>
-          <button type="button" class="seg-btn" data-blocks="3">3 khối (1,80 N)</button>
-        </div>
-      </div>
-
-      <div class="action-row">
-        <button type="button" class="btn btn-primary" id="btnStart">Bắt đầu</button>
-        <button type="button" class="btn" id="btnStop">Dừng</button>
-        <button type="button" class="btn btn-accent" id="btnRecord">Ghi kết quả</button>
-        <button type="button" class="btn" id="btnReset">Đặt lại</button>
+      <!-- Integrated Signature Strip-Chart -->
+      <div class="strip-band" aria-label="Băng ghi ma sát thời gian thực">
+        <span class="strip-caption">Băng ghi F<sub>kéo</sub> theo thời gian</span>
+        <canvas id="stripChart"></canvas>
       </div>
     </section>
 
-    <div class="micro-hint" id="microHint" data-tone="neutral">
-      <span class="hint-prefix">Gợi ý</span>
-      <span id="hintText">Kéo lực kế hoặc trượt thanh lực rồi bấm Bắt đầu để quan sát chuyển động.</span>
-    </div>
+    <!-- Single Clean Control Rail -->
+    <section class="control-rail" aria-label="Điều khiển thí nghiệm">
+      <div class="rail-row-primary">
+        <div class="force-control">
+          <div class="force-top">
+            <label class="force-label" for="forceSlider">Lực kéo (kéo trực tiếp lực kế hoặc trượt bên dưới)</label>
+            <div class="force-big num" id="forceDisplay">0,00<small>N</small></div>
+          </div>
+          <div class="slider-shell">
+            <button type="button" class="nudge-btn" id="btnMinus" aria-label="Giảm 0,01 N">−</button>
+            <div class="track-container">
+              <div class="track-sweet-spot" id="sweetSpot" title="Vùng trượt đều"></div>
+              <input type="range" id="forceSlider" min="0" max="100" step="1" value="0" />
+            </div>
+            <button type="button" class="nudge-btn" id="btnPlus" aria-label="Tăng 0,01 N">+</button>
+          </div>
+          <div class="track-scale-notes num">
+            <span>0,00 N</span>
+            <span id="sweetNote" style="color: var(--steady); font-weight: 600;">Vùng trượt đều ≈ 0,15 N</span>
+            <span>1,00 N</span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="btnStart">Bắt đầu</button>
+          <button type="button" class="btn" id="btnStop">Dừng</button>
+          <button type="button" class="btn btn-record" id="btnRecord">Ghi kết quả</button>
+          <button type="button" class="btn btn-ghost" id="btnReset">Đặt lại</button>
+        </div>
+      </div>
+
+      <div class="rail-row-secondary">
+        <div class="var-picker">
+          <span class="var-label" id="varLabel">Bề mặt:</span>
+          <div class="pill-switch" id="surfacePicker" role="group" aria-label="Chọn bề mặt">
+            <button type="button" class="pill-opt active" data-surface="wood">Gỗ (μ = 0,25)</button>
+            <button type="button" class="pill-opt" data-surface="paper">Giấy (μ = 0,45)</button>
+          </div>
+          <div class="pill-switch" id="blocksPicker" role="group" aria-label="Chọn số khối gỗ" style="display: none;">
+            <button type="button" class="pill-opt active" data-blocks="1">1 khối (0,60 N)</button>
+            <button type="button" class="pill-opt" data-blocks="2">2 khối (1,20 N)</button>
+            <button type="button" class="pill-opt" data-blocks="3">3 khối (1,80 N)</button>
+          </div>
+        </div>
+        <p class="hint-line" id="hintLine" data-tone="neutral">Chỉnh lực kéo vào vùng xanh rồi bấm Bắt đầu để quan sát vật trượt đều.</p>
+      </div>
+    </section>
   </main>
 
-  <!-- Slide-Over Lab Notebook Drawer -->
+  <!-- Slide-over Lab Notebook Drawer -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
-  <aside class="lab-drawer" id="labDrawer" aria-label="Sổ số liệu và đồ thị" aria-hidden="true">
-    <div class="drawer-header">
-      <h2 class="drawer-title" id="drawerTitle">Sổ Lab — Thí nghiệm 1: Ảnh hưởng của bề mặt</h2>
+  <aside class="drawer" id="labDrawer" aria-label="Sổ số liệu thí nghiệm" aria-hidden="true">
+    <div class="drawer-head">
+      <h2 class="drawer-title" id="drawerTitle">Sổ Lab — TN 1: Bề mặt</h2>
       <div style="display: flex; gap: 8px;">
-        <button type="button" class="btn" id="btnClearData" style="min-height: 36px; padding: 0 10px; font-size: 12px;">Xóa dữ liệu</button>
-        <button type="button" class="btn" id="btnCloseDrawer" style="min-height: 36px; padding: 0 12px;">Đóng</button>
+        <button type="button" class="btn btn-ghost" id="btnClearData" style="min-height: 36px; font-size: 13px;">Xóa</button>
+        <button type="button" class="btn" id="btnCloseDrawer" style="min-height: 36px; padding: 0 14px; font-size: 13px;">Đóng</button>
       </div>
     </div>
-
     <div class="drawer-body">
-      <!-- TN 1 View -->
-      <div id="drawerExp1">
-        <div class="drawer-subhead">
+      <div id="panelExp1">
+        <div class="sec-head">
           <h3>Bảng số liệu (1 khối gỗ · N = 0,60 N)</h3>
-          <span class="num" style="font-size: 12px; color: var(--ink-muted);" id="exp1Progress">0/6 lần đo</span>
+          <span class="num" id="exp1Count" style="font-size: 12px; color: var(--ink-soft);">0/6 lần đo</span>
         </div>
-        <table class="lab-table">
+        <table class="data-table">
           <thead>
             <tr>
               <th>Bề mặt</th>
-              <th class="num">Lần 1 (N)</th>
-              <th class="num">Lần 2 (N)</th>
-              <th class="num">Lần 3 (N)</th>
-              <th class="num">Trung bình (N)</th>
+              <th class="num">Lần 1</th>
+              <th class="num">Lần 2</th>
+              <th class="num">Lần 3</th>
+              <th class="num">TB (N)</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>Mặt Gỗ (μ = 0,25)</td>
+              <td>Gỗ (μ = 0,25)</td>
               <td class="num" id="w1">—</td>
               <td class="num" id="w2">—</td>
               <td class="num" id="w3">—</td>
-              <td class="num" id="wAvg" style="font-weight: 600;">—</td>
+              <td class="num" id="wAvg" style="font-weight: 700;">—</td>
             </tr>
             <tr>
-              <td>Mặt Giấy (μ = 0,45)</td>
+              <td>Giấy (μ = 0,45)</td>
               <td class="num" id="p1">—</td>
               <td class="num" id="p2">—</td>
               <td class="num" id="p3">—</td>
-              <td class="num" id="pAvg" style="font-weight: 600;">—</td>
+              <td class="num" id="pAvg" style="font-weight: 700;">—</td>
             </tr>
           </tbody>
         </table>
-        <div class="conclusion-box" id="exp1Conclusion" style="margin-top: 16px;">
-          Đo đủ 3 lần trên mặt Gỗ và 3 lần trên mặt Giấy ở trạng thái <strong>TRƯỢT ĐỀU</strong> để hệ thống tính trung bình và rút nhận xét.
+        <div class="conclusion" id="exp1Conc" style="margin-top: 16px;">
+          Đo đủ 3 lần trên mặt Gỗ và 3 lần trên mặt Giấy ở trạng thái <strong>TRƯỢT ĐỀU</strong> để tự động tính trung bình và rút nhận xét.
         </div>
       </div>
 
-      <!-- TN 2 View -->
-      <div id="drawerExp2" style="display: none;">
-        <div class="drawer-subhead">
+      <div id="panelExp2" style="display: none;">
+        <div class="sec-head">
           <h3>Bảng số liệu (Mặt Gỗ · μ = 0,25)</h3>
-          <span class="num" style="font-size: 12px; color: var(--ink-muted);" id="exp2Progress">0/3 mức N</span>
+          <span class="num" id="exp2Count" style="font-size: 12px; color: var(--ink-soft);">0/3 mức N</span>
         </div>
-        <table class="lab-table">
+        <table class="data-table">
           <thead>
             <tr>
               <th>Số khối</th>
-              <th class="num">Áp lực N (N)</th>
-              <th class="num">F<sub>ms</sub> đo được (N)</th>
-              <th class="num">Tỉ số F<sub>ms</sub> / N</th>
+              <th class="num">N (N)</th>
+              <th class="num">F<sub>ms</sub> (N)</th>
+              <th class="num">F<sub>ms</sub> / N</th>
             </tr>
           </thead>
           <tbody>
@@ -968,24 +1151,24 @@
           </tbody>
         </table>
 
-        <div class="drawer-subhead" style="margin-top: 18px;">
+        <div class="sec-head" style="margin-top: 20px;">
           <h3>Đồ thị F<sub>ms</sub> – N</h3>
-          <span style="font-size: 11px; color: var(--ink-muted);">Chạm/di chuột lên điểm để xem</span>
+          <span style="font-size: 11px; color: var(--ink-soft);">Di chuột/chạm lên điểm</span>
         </div>
-        <div class="chart-wrap">
+        <div class="chart-box">
           <canvas id="fnChart"></canvas>
-          <div class="chart-tooltip" id="chartTooltip"></div>
+          <div class="chart-tip" id="chartTip"></div>
         </div>
 
-        <div class="conclusion-box" id="exp2Conclusion" style="margin-top: 16px;">
+        <div class="conclusion" id="exp2Conc" style="margin-top: 16px;">
           Ghi kết quả ở cả 3 mức áp lực (0,60 N; 1,20 N; 1,80 N) khi vật đang <strong>TRƯỢT ĐỀU</strong> để vẽ đồ thị và rút nhận xét.
         </div>
       </div>
     </div>
   </aside>
 
-  <!-- Fixed Student Info Card -->
-  <aside class="student-tag" aria-label="Thông tin học sinh">
+  <!-- Fixed Student Card -->
+  <aside class="student-card" aria-label="Thông tin học sinh">
     <div>Tên: Trần Công Minh Hoàng</div>
     <div>Trường: THPT Bùi Thị Xuân</div>
     <div>Lớp: 10A14</div>
@@ -995,206 +1178,171 @@
     (function () {
       'use strict';
 
-      // Physics constants
       const BLOCK_WEIGHT = 0.60; // N per block
-      const BLOCK_MASS = 0.06; // kg per block
+      const BLOCK_MASS = 0.06;   // kg per block (g = 10 m/s^2)
       const MU = { wood: 0.25, paper: 0.45 };
-      const STATIC_FACTOR = 1.15; // F_s_max = 1.15 * F_ms
-      const STEADY_TOL = 0.015; // N
-      const STEADY_MIN_V = 0.22; // m/s visible cruising speed
-      const MAX_V = 1.60; // m/s visual cap
-      const PX_PER_METER = 190;
+      const STATIC_FACTOR = 1.15;
+      const STEADY_TOL = 0.015;
+      const STEADY_MIN_V = 0.22;
+      const MAX_V = 1.60;
+      const PX_PER_M = 190;
 
-      // Application State
       const state = {
-        exp: 1, // 1 or 2
-        surface: 'wood', // 'wood' | 'paper'
-        blocks: 1, // 1 | 2 | 3
-        fPull: 0.00, // 0.00 .. 1.00 N
+        exp: 1,
+        surface: 'wood',
+        blocks: 1,
+        fPull: 0.00,
         isRunning: false,
         showVectors: true,
-        v: 0, // m/s
-        posX: 130, // px on stage (130 .. 340, then surface scrolls)
-        surfaceOffset: 0, // px
-        motionState: 'READY', // 'READY' | 'STATIC' | 'STEADY' | 'ACCEL' | 'DECEL'
+        v: 0,
+        posX: 130,
+        surfaceOffset: 0,
+        motionState: 'READY',
         lastTime: null,
-        stripHistory: [], // { fPull, fMs, state }
-        exp1Data: { wood: [], paper: [] }, // max 3 each
-        exp2Data: { 1: null, 2: null, 3: null }, // latest F_ms per block count
+        stripHistory: [],
+        exp1Data: { wood: [], paper: [] },
+        exp2Data: { 1: null, 2: null, 3: null },
         hintLockUntil: 0
       };
 
-      // DOM References
+      const $ = (id) => document.getElementById(id);
       const els = {
-        tabExp1: document.getElementById('tabExp1'),
-        tabExp2: document.getElementById('tabExp2'),
-        btnVectors: document.getElementById('btnVectors'),
-        btnOpenDrawer: document.getElementById('btnOpenDrawer'),
-        btnCloseDrawer: document.getElementById('btnCloseDrawer'),
-        btnClearData: document.getElementById('btnClearData'),
-        drawerBackdrop: document.getElementById('drawerBackdrop'),
-        labDrawer: document.getElementById('labDrawer'),
-        drawerTitle: document.getElementById('drawerTitle'),
-        drawerExp1: document.getElementById('drawerExp1'),
-        drawerExp2: document.getElementById('drawerExp2'),
-        recordCount: document.getElementById('recordCount'),
-        statePill: document.getElementById('statePill'),
-        stateText: document.getElementById('stateText'),
-        formulaLive: document.getElementById('formulaLive'),
-        readoutForce: document.getElementById('readoutForce'),
-        readoutVel: document.getElementById('readoutVel'),
-        labStage: document.getElementById('labStage'),
-        surfaceRect: document.getElementById('surfaceRect'),
-        surfacePattern: document.getElementById('surfacePattern'),
-        surfaceLabel: document.getElementById('surfaceLabel'),
-        blockGroup: document.getElementById('blockGroup'),
-        blocksContainer: document.getElementById('blocksContainer'),
-        dynamometerGroup: document.getElementById('dynamometerGroup'),
-        hookString: document.getElementById('hookString'),
-        dynamoBody: document.getElementById('dynamoBody'),
-        scaleTicks: document.getElementById('scaleTicks'),
-        springCoil: document.getElementById('springCoil'),
-        dynamoNeedle: document.getElementById('dynamoNeedle'),
-        dynamoTag: document.getElementById('dynamoTag'),
-        vectorsLayer: document.getElementById('vectorsLayer'),
-        stripChart: document.getElementById('stripChart'),
-        forceSlider: document.getElementById('forceSlider'),
-        sliderValueText: document.getElementById('sliderValueText'),
-        btnForceMinus: document.getElementById('btnForceMinus'),
-        btnForcePlus: document.getElementById('btnForcePlus'),
-        varSelectorLabel: document.getElementById('varSelectorLabel'),
-        surfaceToggle: document.getElementById('surfaceToggle'),
-        blocksToggle: document.getElementById('blocksToggle'),
-        btnStart: document.getElementById('btnStart'),
-        btnStop: document.getElementById('btnStop'),
-        btnRecord: document.getElementById('btnRecord'),
-        btnReset: document.getElementById('btnReset'),
-        microHint: document.getElementById('microHint'),
-        hintText: document.getElementById('hintText'),
-        fnChart: document.getElementById('fnChart'),
-        chartTooltip: document.getElementById('chartTooltip')
+        tabExp1: $('tabExp1'),
+        tabExp2: $('tabExp2'),
+        btnOpenDrawer: $('btnOpenDrawer'),
+        btnCloseDrawer: $('btnCloseDrawer'),
+        btnClearData: $('btnClearData'),
+        drawerBackdrop: $('drawerBackdrop'),
+        labDrawer: $('labDrawer'),
+        drawerTitle: $('drawerTitle'),
+        panelExp1: $('panelExp1'),
+        panelExp2: $('panelExp2'),
+        recordCount: $('recordCount'),
+        statusChip: $('statusChip'),
+        statusText: $('statusText'),
+        velReadout: $('velReadout'),
+        formulaChip: $('formulaChip'),
+        btnVectors: $('btnVectors'),
+        labStage: $('labStage'),
+        surfaceRect: $('surfaceRect'),
+        surfacePattern: $('surfacePattern'),
+        surfaceLabel: $('surfaceLabel'),
+        blockShadow: $('blockShadow'),
+        blockGroup: $('blockGroup'),
+        blocksContainer: $('blocksContainer'),
+        dynamometerGroup: $('dynamometerGroup'),
+        hookString: $('hookString'),
+        dynamoBody: $('dynamoBody'),
+        scaleTicks: $('scaleTicks'),
+        springCoil: $('springCoil'),
+        dynamoNeedle: $('dynamoNeedle'),
+        dynamoReading: $('dynamoReading'),
+        vectorsLayer: $('vectorsLayer'),
+        stripChart: $('stripChart'),
+        forceDisplay: $('forceDisplay'),
+        forceSlider: $('forceSlider'),
+        sweetSpot: $('sweetSpot'),
+        sweetNote: $('sweetNote'),
+        btnMinus: $('btnMinus'),
+        btnPlus: $('btnPlus'),
+        btnStart: $('btnStart'),
+        btnStop: $('btnStop'),
+        btnRecord: $('btnRecord'),
+        btnReset: $('btnReset'),
+        varLabel: $('varLabel'),
+        surfacePicker: $('surfacePicker'),
+        blocksPicker: $('blocksPicker'),
+        hintLine: $('hintLine'),
+        fnChart: $('fnChart'),
+        chartTip: $('chartTip')
       };
 
-      // Helpers
-      function fmt(num, digits = 2) {
-        return num.toFixed(digits).replace('.', ',');
-      }
-
-      function getMu() {
-        return MU[state.surface];
-      }
-
-      function getNormal() {
-        return state.blocks * BLOCK_WEIGHT;
-      }
-
-      function getMass() {
-        return state.blocks * BLOCK_MASS;
-      }
-
-      function getFms() {
-        return getMu() * getNormal();
-      }
-
-      function getFsMax() {
-        return getFms() * STATIC_FACTOR;
-      }
+      const fmt = (n, d = 2) => n.toFixed(d).replace('.', ',');
+      const getMu = () => MU[state.surface];
+      const getN = () => state.blocks * BLOCK_WEIGHT;
+      const getMass = () => state.blocks * BLOCK_MASS;
+      const getFms = () => getMu() * getN();
+      const getFsMax = () => getFms() * STATIC_FACTOR;
 
       function setHint(text, tone = 'neutral', lockMs = 0) {
-        els.hintText.textContent = text;
-        els.microHint.setAttribute('data-tone', tone);
-        if (lockMs > 0) {
-          state.hintLockUntil = performance.now() + lockMs;
-        }
+        els.hintLine.textContent = text;
+        els.hintLine.setAttribute('data-tone', tone);
+        if (lockMs > 0) state.hintLockUntil = performance.now() + lockMs;
       }
 
-      function updateAutoHint() {
+      function updateHint() {
         if (performance.now() < state.hintLockUntil) return;
         const fMs = getFms();
         const fSMax = getFsMax();
-
         if (!state.isRunning) {
           if (state.fPull === 0) {
-            setHint('Kéo lực kế hoặc trượt thanh lực rồi bấm Bắt đầu để quan sát chuyển động.', 'neutral');
+            setHint('Kéo lực kế hoặc trượt vào vùng xanh rồi bấm Bắt đầu.', 'neutral');
           } else {
-            setHint(`Đã đặt lực kéo ${fmt(state.fPull)} N. Bấm Bắt đầu để thả vật chuyển động.`, 'neutral');
+            setHint(`Sẵn sàng với lực kéo ${fmt(state.fPull)} N — bấm Bắt đầu để chạy mô phỏng.`, 'neutral');
           }
           return;
         }
-
         if (state.motionState === 'STATIC') {
-          if (state.fPull === 0) {
-            setHint('Vật đang đứng yên. Tăng lực kéo vượt qua ma sát nghỉ (~' + fmt(fSMax) + ' N) để vật bắt đầu trượt.', 'neutral');
-          } else {
-            setHint(`Lực kéo ${fmt(state.fPull)} N chưa thắng ma sát nghỉ cực đại (~${fmt(fSMax)} N). Hãy tăng thêm lực kéo.`, 'neutral');
-          }
+          setHint(`Cần lực kéo lớn hơn ${fmt(fSMax)} N để thắng ma sát nghỉ và bắt đầu trượt.`, 'neutral');
         } else if (state.motionState === 'STEADY') {
-          setHint(`Vật đang TRƯỢT ĐỀU (${fmt(fMs)} ± 0,015 N). Bấm "Ghi kết quả" để lưu số đo vào Sổ Lab.`, 'steady');
+          setHint(`Đang TRƯỢT ĐỀU quanh ${fmt(fMs)} N — bấm "Ghi kết quả" để lưu vào Sổ Lab.`, 'steady');
         } else if (state.motionState === 'ACCEL') {
-          setHint(`Vật đang nhanh dần (F_kéo > F_ms). Giảm nhẹ lực kéo về gần ${fmt(fMs)} N để đạt trạng thái trượt đều.`, 'neutral');
+          setHint(`Vật đang nhanh dần — giảm nhẹ lực kéo về gần ${fmt(fMs)} N.`, 'neutral');
         } else if (state.motionState === 'DECEL') {
-          setHint(`Lực kéo nhỏ hơn F_ms (${fmt(fMs)} N), vật đang trượt chậm dần do quán tính.`, 'neutral');
+          setHint(`Vật đang chậm dần do quán tính — lực kéo nhỏ hơn F_ms (${fmt(fMs)} N).`, 'neutral');
         }
       }
 
-      // Build static SVG scale ticks on dynamometer
-      function buildDynamometerTicks() {
+      function buildTicks() {
         let html = '';
         for (let i = 0; i <= 10; i++) {
-          const x = 28 + i * 12; // 0.00 N at x=28, 1.00 N at x=148
-          const isMajor = i % 2 === 0;
-          const h = isMajor ? 8 : 5;
-          html += `<line x1="${x}" y1="-18" x2="${x}" y2="${-18 + h}" stroke="#181815" stroke-width="${isMajor ? 1.4 : 1}" />`;
+          const x = 28 + i * 13; // 0 -> 28, 1.00 -> 158
+          const major = i % 2 === 0;
+          html += `<line x1="${x}" y1="-12" x2="${x}" y2="${major ? -4 : -7}" stroke="#a8aeb8" stroke-width="${major ? 1.2 : 0.9}" />`;
           if (i === 0 || i === 5 || i === 10) {
-            html += `<text x="${x}" y="-2" text-anchor="middle" font-size="8" font-family="ui-monospace, monospace" fill="#646057">${i / 10 === 0 ? '0' : i / 10 === 1 ? '1' : '0,5'}</text>`;
+            html += `<text x="${x}" y="8" text-anchor="middle" font-size="8.5" font-family="ui-monospace, monospace" fill="#9aa0a8">${i === 0 ? '0' : i === 5 ? '0,5' : '1'}</text>`;
           }
         }
         els.scaleTicks.innerHTML = html;
       }
 
-      // Build wooden blocks SVG
       function renderBlocks() {
-        let html = '';
         const h = 42;
         const w = 110;
+        let html = '';
         for (let i = 0; i < state.blocks; i++) {
           const y = -(i + 1) * h;
           html += `
             <g>
-              <rect x="0" y="${y}" width="${w}" height="${h}" fill="#d8b98c" stroke="#181815" stroke-width="1.5" />
-              <line x1="10" y1="${y + 12}" x2="${w - 14}" y2="${y + 12}" stroke="#b89463" stroke-width="1" />
-              <line x1="22" y1="${y + 28}" x2="${w - 8}" y2="${y + 28}" stroke="#b89463" stroke-width="1" />
-              <text x="${w / 2}" y="${y + 24}" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" fill="#181815" font-weight="600">0,60 N</text>
+              <rect x="0" y="${y}" width="${w}" height="${h}" rx="3" fill="url(#woodBlockGrad)" stroke="#d4b488" stroke-width="1.1" />
+              <line x1="10" y1="${y + 13}" x2="${w - 18}" y2="${y + 13}" stroke="#6f4f2b" stroke-width="1" opacity="0.5" />
+              <line x1="20" y1="${y + 29}" x2="${w - 10}" y2="${y + 29}" stroke="#6f4f2b" stroke-width="1" opacity="0.5" />
+              <text x="${w / 2}" y="${y + 25}" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" font-weight="700" fill="#faf5ec">0,60 N</text>
             </g>
           `;
         }
         els.blocksContainer.innerHTML = html;
       }
 
-      // Build scrolling surface texture
-      function renderSurfaceTexture() {
+      function renderSurface() {
         const isWood = state.surface === 'wood';
-        els.surfaceRect.setAttribute('fill', isWood ? '#e5d7be' : '#ecebe6');
-        els.surfaceLabel.textContent = isWood
-          ? 'BỀ MẶT: GỖ (μ = 0,25)'
-          : 'BỀ MẶT: GIẤY NHÁM MỊN (μ = 0,45)';
-
+        els.surfaceRect.setAttribute('fill', isWood ? 'url(#woodTableGrad)' : 'url(#paperTrackGrad)');
+        els.surfaceLabel.textContent = isWood ? 'BỀ MẶT GỖ · μ = 0,25' : 'BỀ MẶT GIẤY · μ = 0,45';
+        const step = 44;
+        const off = ((state.surfaceOffset % step) + step) % step;
         let html = '';
-        const spacing = 40;
-        const offset = ((state.surfaceOffset % spacing) + spacing) % spacing;
-        for (let x = 30 - offset; x < 980; x += spacing) {
-          html += `<line x1="${x}" y1="246" x2="${x}" y2="254" stroke="#646057" stroke-width="1" />`;
+        for (let x = -off; x < 1040; x += step) {
+          html += `<line x1="${x}" y1="246" x2="${x}" y2="253" stroke="rgba(232,228,220,0.22)" stroke-width="1" />`;
           if (isWood) {
-            html += `<line x1="${x + 12}" y1="260" x2="${x + 34}" y2="260" stroke="#cbb899" stroke-width="1" />`;
+            html += `<line x1="${x + 10}" y1="262" x2="${x + 34}" y2="262" stroke="rgba(212,180,136,0.22)" stroke-width="1" />`;
           } else {
-            html += `<circle cx="${x + 15}" cy="260" r="1" fill="#a8a399" />`;
-            html += `<circle cx="${x + 28}" cy="266" r="1" fill="#a8a399" />`;
+            html += `<circle cx="${x + 14}" cy="261" r="1.1" fill="rgba(210,214,220,0.28)" />`;
+            html += `<circle cx="${x + 30}" cy="272" r="1" fill="rgba(210,214,220,0.2)" />`;
           }
         }
         els.surfacePattern.innerHTML = html;
       }
 
-      // Render Force Vectors
       function renderVectors() {
         if (!state.showVectors) {
           els.vectorsLayer.innerHTML = '';
@@ -1203,151 +1351,134 @@
         const bx = state.posX + 55;
         const totalH = state.blocks * 42;
         const by = 246 - totalH / 2;
-        const N = getNormal();
+        const N = getN();
         const fMs = getFms();
-        const scale = 95; // px per 1 N
-
+        const scale = 110;
+        const halo = 'paint-order="stroke" stroke="#1c1f24" stroke-width="4.5" stroke-linejoin="round"';
         let html = '';
 
-        const halo = 'paint-order="stroke" stroke="#fbfaf7" stroke-width="4" stroke-linejoin="round"';
-        const extraLen = 22 + N * 16;
+        // P (down)
+        const pTipY = 246 + Math.min(50, 22 + N * 12);
+        html += `<line x1="${bx - 7}" y1="${by}" x2="${bx - 7}" y2="${pTipY}" stroke="#b4afa6" stroke-width="2" marker-end="url(#arrGrav)" />`;
+        html += `<text x="${bx - 15}" y="${pTipY - 2}" text-anchor="end" font-size="11" font-family="ui-monospace, monospace" font-weight="700" fill="#b4afa6" ${halo}>P=${fmt(N)} N</text>`;
 
-        // Gravity P (down, extending cleanly below block)
-        const pTipY = 246 + Math.min(54, 24 + N * 14);
-        html += `<line x1="${bx - 8}" y1="${by}" x2="${bx - 8}" y2="${pTipY}" stroke="#5c574f" stroke-width="2" marker-end="url(#arrowGrav)" />`;
-        html += `<text x="${bx - 16}" y="${pTipY - 2}" text-anchor="end" font-size="11" font-family="ui-monospace, monospace" fill="#5c574f" font-weight="600" ${halo}>P=${fmt(N)} N</text>`;
+        // N (up)
+        const nTipY = Math.max(54, 246 - totalH - (20 + N * 12));
+        html += `<line x1="${bx + 7}" y1="${by}" x2="${bx + 7}" y2="${nTipY}" stroke="#6bb58b" stroke-width="2" marker-end="url(#arrNorm)" />`;
+        html += `<text x="${bx + 15}" y="${nTipY + 10}" text-anchor="start" font-size="11" font-family="ui-monospace, monospace" font-weight="700" fill="#6bb58b" ${halo}>N=${fmt(N)} N</text>`;
 
-        // Normal N (up, extending cleanly above top block)
-        const nTipY = Math.max(22, 246 - totalH - extraLen);
-        html += `<line x1="${bx + 8}" y1="${by}" x2="${bx + 8}" y2="${nTipY}" stroke="#2d6a4f" stroke-width="2" marker-end="url(#arrowNorm)" />`;
-        html += `<text x="${bx + 16}" y="${nTipY + 10}" text-anchor="start" font-size="11" font-family="ui-monospace, monospace" fill="#2d6a4f" font-weight="600" ${halo}>N=${fmt(N)} N</text>`;
-
-        // Pull Force F_kéo (right)
+        // F_kéo (right)
         if (state.fPull > 0.005) {
-          const pullLen = Math.max(24, state.fPull * scale);
-          const hy = 225;
+          const pullLen = Math.max(26, state.fPull * scale);
           const hx = state.posX + 110;
-          html += `<line x1="${hx}" y1="${hy - 22}" x2="${hx + pullLen}" y2="${hy - 22}" stroke="#c84b31" stroke-width="2.2" marker-end="url(#arrowPull)" />`;
-          html += `<text x="${hx + pullLen / 2}" y="${hy - 30}" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" fill="#c84b31" font-weight="600" ${halo}>F_kéo=${fmt(state.fPull)} N</text>`;
+          const hy = 204;
+          html += `<line x1="${hx}" y1="${hy}" x2="${hx + pullLen}" y2="${hy}" stroke="#d96b52" stroke-width="2.4" marker-end="url(#arrPull)" />`;
+          html += `<text x="${hx + pullLen / 2}" y="${hy - 8}" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" font-weight="700" fill="#d96b52" ${halo}>F_kéo=${fmt(state.fPull)} N</text>`;
         }
 
-        // Friction Force F_ms (left, at contact surface)
-        const activeFriction = state.v > 0.002 ? fMs : Math.min(state.fPull, getFsMax());
-        if (activeFriction > 0.005) {
-          const fricLen = Math.max(24, activeFriction * scale);
-          const fy = 242;
-          html += `<line x1="${bx}" y1="${fy}" x2="${bx - fricLen}" y2="${fy}" stroke="#1e4d6b" stroke-width="2.2" marker-end="url(#arrowFric)" />`;
-          html += `<text x="${bx - fricLen - 8}" y="${fy - 7}" text-anchor="end" font-size="11" font-family="ui-monospace, monospace" fill="#1e4d6b" font-weight="600" ${halo}>${state.v > 0.002 ? 'F_ms' : 'F_msn'}=${fmt(activeFriction)} N</text>`;
+        // F_ms (left)
+        const fActive = state.v > 0.002 ? fMs : Math.min(state.fPull, getFsMax());
+        if (fActive > 0.005) {
+          const fricLen = Math.max(24, fActive * scale);
+          const fy = 240;
+          html += `<line x1="${bx}" y1="${fy}" x2="${bx - fricLen}" y2="${fy}" stroke="#4ea8a6" stroke-width="2.4" marker-end="url(#arrFric)" />`;
+          html += `<text x="${bx - fricLen - 8}" y="${fy - 7}" text-anchor="end" font-size="11" font-family="ui-monospace, monospace" font-weight="700" fill="#4ea8a6" ${halo}>${state.v > 0.002 ? 'F_ms' : 'F_msn'}=${fmt(fActive)} N</text>`;
         }
 
         els.vectorsLayer.innerHTML = html;
       }
 
-      // Render Dynamometer Position & Spring
       function renderDynamometer(now) {
-        const hookX = state.posX + 110;
-        const baseStretch = 46; // string length
+        const hookX = state.posX + 118;
         const jitter = (state.motionState === 'STATIC' && state.fPull > 0 && state.isRunning)
-          ? Math.sin(now * 0.055) * 1.2
+          ? Math.sin(now * 0.06) * 1.4
           : 0;
+        const bodyX = hookX + 46 + jitter;
 
-        const bodyX = hookX + baseStretch + jitter;
         els.hookString.setAttribute('x1', hookX);
         els.hookString.setAttribute('x2', bodyX);
-        els.dynamoBody.setAttribute('transform', `translate(${bodyX}, 225)`);
+        els.dynamoBody.setAttribute('transform', `translate(${bodyX}, 228)`);
 
-        // Needle position along scale (28 .. 148)
-        const needleX = 28 + state.fPull * 120 + jitter * 0.5;
+        const needleX = 28 + state.fPull * 130 + jitter * 0.5;
         els.dynamoNeedle.setAttribute('x1', needleX);
         els.dynamoNeedle.setAttribute('x2', needleX);
 
-        // Spring coil path from x=6 to needleX
         const coils = 8;
-        const startX = 6;
-        const endX = Math.max(startX + 12, needleX);
+        const startX = 16;
+        const endX = Math.max(startX + 10, needleX);
         const step = (endX - startX) / coils;
         let d = `M ${startX} 0 `;
         for (let i = 0; i < coils; i++) {
-          const cx1 = startX + step * (i + 0.25);
-          const cx2 = startX + step * (i + 0.75);
-          d += `L ${cx1.toFixed(1)} -6 L ${cx2.toFixed(1)} 6 `;
+          d += `L ${(startX + step * (i + 0.25)).toFixed(1)} -6 L ${(startX + step * (i + 0.75)).toFixed(1)} 6 `;
         }
         d += `L ${endX.toFixed(1)} 0`;
         els.springCoil.setAttribute('d', d);
 
-        els.dynamoTag.textContent = `${fmt(state.fPull)} N (Kéo trực tiếp)`;
+        els.dynamoReading.textContent = `${fmt(state.fPull)} N`;
+        els.dynamoReading.setAttribute('fill', state.motionState === 'STEADY' ? '#4ea8a6' : '#e8e4dc');
       }
 
-      // Signature Feature: Render Live Strip-Chart
       function renderStripChart() {
         const canvas = els.stripChart;
         const dpr = window.devicePixelRatio || 1;
         const rect = canvas.getBoundingClientRect();
-        if (rect.width === 0 || rect.height === 0) return;
-
-        if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
-          canvas.width = Math.floor(rect.width * dpr);
-          canvas.height = Math.floor(rect.height * dpr);
+        if (!rect.width || !rect.height) return;
+        const tw = Math.floor(rect.width * dpr);
+        const th = Math.floor(rect.height * dpr);
+        if (canvas.width !== tw || canvas.height !== th) {
+          canvas.width = tw;
+          canvas.height = th;
         }
-
         const ctx = canvas.getContext('2d');
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         const w = rect.width;
         const h = rect.height;
-
         ctx.clearRect(0, 0, w, h);
 
-        const padY = 10;
-        const plotH = h - padY * 2;
-        const toY = (val) => h - padY - Math.min(1, Math.max(0, val)) * plotH;
-
+        const pad = 8;
+        const toY = (val) => h - pad - Math.min(1, Math.max(0, val)) * (h - pad * 2);
         const fMs = getFms();
-        const yMinBand = toY(fMs + STEADY_TOL);
-        const yMaxBand = toY(Math.max(0, fMs - STEADY_TOL));
 
-        // Tolerance Band
-        ctx.fillStyle = 'rgba(30, 77, 107, 0.14)';
-        ctx.fillRect(0, yMinBand, w, Math.max(4, yMaxBand - yMinBand));
+        // Steady tolerance band
+        const yTop = toY(fMs + STEADY_TOL);
+        const yBot = toY(Math.max(0, fMs - STEADY_TOL));
+        ctx.fillStyle = 'rgba(78, 168, 166, 0.18)';
+        ctx.fillRect(0, yTop, w, Math.max(4, yBot - yTop));
 
-        // Target F_ms dashed line
-        const yTarget = toY(fMs);
+        // Dashed F_ms target line
+        const yT = toY(fMs);
         ctx.save();
-        ctx.strokeStyle = '#c84b31';
-        ctx.lineWidth = 1.2;
-        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = 'rgba(78, 168, 166, 0.72)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
         ctx.beginPath();
-        ctx.moveTo(0, yTarget);
-        ctx.lineTo(w, yTarget);
+        ctx.moveTo(0, yT);
+        ctx.lineTo(w, yT);
         ctx.stroke();
         ctx.restore();
 
-        // Label target on left
-        ctx.fillStyle = '#c84b31';
+        // Direct label on right
+        ctx.fillStyle = '#4ea8a6';
         ctx.font = '600 10px ui-monospace, monospace';
-        ctx.fillText(`F_ms = ${fmt(fMs)} N`, 8, Math.max(12, yTarget - 4));
+        ctx.textAlign = 'right';
+        ctx.fillText(`F_ms = ${fmt(fMs)} N`, w - 10, Math.max(12, yT - 4));
 
-        // Draw trace history
         const hist = state.stripHistory;
         if (hist.length < 2) return;
-
         const maxPts = Math.floor(w / 2);
         const slice = hist.slice(-maxPts);
         const dx = w / Math.max(1, maxPts - 1);
-        const startX = w - (slice.length - 1) * dx;
-
+        const sx = w - (slice.length - 1) * dx;
         for (let i = 1; i < slice.length; i++) {
-          const p0 = slice[i - 1];
-          const p1 = slice[i];
           ctx.beginPath();
-          ctx.strokeStyle = p1.state === 'STEADY' ? '#1e4d6b' : '#181815';
-          ctx.lineWidth = p1.state === 'STEADY' ? 2.4 : 1.6;
-          ctx.moveTo(startX + (i - 1) * dx, toY(p0.fPull));
-          ctx.lineTo(startX + i * dx, toY(p1.fPull));
+          ctx.strokeStyle = slice[i].state === 'STEADY' ? '#4ea8a6' : '#c9c4bb';
+          ctx.lineWidth = slice[i].state === 'STEADY' ? 2.4 : 1.6;
+          ctx.moveTo(sx + (i - 1) * dx, toY(slice[i - 1].fPull));
+          ctx.lineTo(sx + i * dx, toY(slice[i].fPull));
           ctx.stroke();
         }
       }
 
-      // Physics Step (60 FPS)
       function stepPhysics(dt) {
         const fMs = getFms();
         const fSMax = getFsMax();
@@ -1357,11 +1488,9 @@
           state.motionState = 'READY';
           return;
         }
-
         if (state.v <= 0.001) {
           state.v = 0;
           if (state.fPull > fSMax) {
-            // Overcome static friction -> start sliding
             const a = (state.fPull - fMs) / m;
             state.v = Math.max(STEADY_MIN_V, a * dt);
             state.motionState = Math.abs(state.fPull - fMs) <= STEADY_TOL ? 'STEADY' : 'ACCEL';
@@ -1369,48 +1498,51 @@
             state.motionState = 'STATIC';
           }
         } else {
-          // Already moving
           const diff = state.fPull - fMs;
           if (Math.abs(diff) <= STEADY_TOL) {
             state.motionState = 'STEADY';
             state.v = Math.max(STEADY_MIN_V, Math.min(MAX_V, state.v));
           } else if (diff > STEADY_TOL) {
             state.motionState = 'ACCEL';
-            const a = diff / m;
-            state.v = Math.min(MAX_V, state.v + a * dt);
+            state.v = Math.min(MAX_V, state.v + (diff / m) * dt);
           } else {
             state.motionState = 'DECEL';
-            const a = diff / m; // negative
-            state.v = state.v + a * dt;
+            state.v = state.v + (diff / m) * dt;
             if (state.v <= 0) {
               state.v = 0;
               state.motionState = 'STATIC';
             }
           }
         }
-
-        // Advance position or scroll surface for continuous observation
         if (state.v > 0) {
-          const deltaPx = state.v * PX_PER_METER * dt;
+          const dp = state.v * PX_PER_M * dt;
           if (state.posX < 340) {
-            state.posX = Math.min(340, state.posX + deltaPx);
+            state.posX = Math.min(340, state.posX + dp);
           } else {
-            state.surfaceOffset += deltaPx;
+            state.surfaceOffset += dp;
           }
         }
       }
 
-      // Update UI Readouts
-      function updateReadouts() {
-        const mu = getMu();
-        const N = getNormal();
+      function updateSweetSpot() {
         const fMs = getFms();
+        const leftPct = Math.max(0, (fMs - STEADY_TOL) * 100);
+        const widthPct = Math.max(3, STEADY_TOL * 2 * 100);
+        els.sweetSpot.style.left = `${leftPct}%`;
+        els.sweetSpot.style.width = `${widthPct}%`;
+        els.sweetNote.textContent = `Vùng trượt đều ≈ ${fmt(fMs)} N`;
+      }
 
-        els.formulaLive.innerHTML = `F<sub>ms</sub> = μ · N = <strong>${fmt(mu)}</strong> × <strong>${fmt(N)}</strong> = <strong>${fmt(fMs)} N</strong>`;
-        els.readoutForce.textContent = `${fmt(state.fPull)} N`;
-        els.readoutVel.textContent = `${fmt(state.v)} m/s`;
-        els.sliderValueText.textContent = `${fmt(state.fPull)} N`;
+      function updateUI() {
+        const fMs = getFms();
+        els.formulaChip.innerHTML = `F<sub>ms</sub> = <strong>${fmt(getMu())}</strong> × <strong>${fmt(getN())}</strong> = <strong>${fmt(fMs)} N</strong>`;
+        els.velReadout.textContent = `v = ${fmt(state.v)} m/s`;
+        els.forceDisplay.innerHTML = `${fmt(state.fPull)}<small>N</small>`;
         els.forceSlider.value = Math.round(state.fPull * 100);
+
+        const isSteady = state.motionState === 'STEADY';
+        els.forceSlider.classList.toggle('is-steady', isSteady);
+        els.btnRecord.classList.toggle('ready', isSteady);
 
         const labels = {
           READY: 'Sẵn sàng',
@@ -1419,107 +1551,78 @@
           ACCEL: 'Nhanh dần',
           DECEL: 'Chậm dần'
         };
-        els.statePill.setAttribute('data-state', state.motionState);
-        els.stateText.textContent = labels[state.motionState];
+        els.statusChip.setAttribute('data-state', state.motionState);
+        els.statusText.textContent = labels[state.motionState];
 
         els.blockGroup.setAttribute('transform', `translate(${state.posX.toFixed(1)}, 246)`);
-        updateAutoHint();
+        els.blockShadow.setAttribute('x', (state.posX + 4).toFixed(1));
+        updateSweetSpot();
+        updateHint();
       }
 
-      // Main Animation Loop
-      let frameCounter = 0;
+      let frame = 0;
       function loop(now) {
         if (state.lastTime === null) state.lastTime = now;
         const dt = Math.min(0.05, (now - state.lastTime) / 1000);
         state.lastTime = now;
 
         stepPhysics(dt);
-
-        if (state.isRunning || frameCounter % 3 === 0) {
-          state.stripHistory.push({
-            fPull: state.fPull,
-            fMs: getFms(),
-            state: state.motionState
-          });
-          if (state.stripHistory.length > 700) {
-            state.stripHistory.shift();
-          }
+        if (state.isRunning || frame % 3 === 0) {
+          state.stripHistory.push({ fPull: state.fPull, state: state.motionState });
+          if (state.stripHistory.length > 700) state.stripHistory.shift();
         }
-        frameCounter++;
+        frame++;
 
-        renderSurfaceTexture();
+        renderSurface();
         renderDynamometer(now);
         renderVectors();
         renderStripChart();
-        updateReadouts();
-
+        updateUI();
         requestAnimationFrame(loop);
       }
 
-      // Set Force helper
-      function setPullForce(valN) {
-        const clamped = Math.max(0, Math.min(1, Math.round(valN * 100) / 100));
-        state.fPull = clamped;
-        updateReadouts();
+      function setForce(val) {
+        state.fPull = Math.max(0, Math.min(1, Math.round(val * 100) / 100));
+        updateUI();
       }
 
-      // Direct SVG Drag on Dynamometer
-      let dragging = false;
-      let dragStartX = 0;
-      let dragStartForce = 0;
-
-      function getSvgX(evt) {
-        const rect = els.labStage.getBoundingClientRect();
-        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
-        return ((clientX - rect.left) / rect.width) * 1000;
-      }
-
+      // Direct SVG Drag
+      let dragging = false, dragX0 = 0, dragF0 = 0;
+      const getSvgX = (e) => {
+        const r = els.labStage.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        return ((cx - r.left) / r.width) * 1000;
+      };
       els.dynamometerGroup.addEventListener('pointerdown', (e) => {
         dragging = true;
-        dragStartX = getSvgX(e);
-        dragStartForce = state.fPull;
+        dragX0 = getSvgX(e);
+        dragF0 = state.fPull;
         els.dynamometerGroup.style.cursor = 'grabbing';
-        if (els.dynamometerGroup.setPointerCapture) {
-          els.dynamometerGroup.setPointerCapture(e.pointerId);
-        }
+        if (els.dynamometerGroup.setPointerCapture) els.dynamometerGroup.setPointerCapture(e.pointerId);
       });
-
       window.addEventListener('pointermove', (e) => {
         if (!dragging) return;
-        const curX = getSvgX(e);
-        const deltaX = curX - dragStartX;
-        // 180 px drag covers ~1.00 N
-        const deltaForce = deltaX / 180;
-        setPullForce(dragStartForce + deltaForce);
+        setForce(dragF0 + (getSvgX(e) - dragX0) / 180);
       });
-
       window.addEventListener('pointerup', () => {
-        if (!dragging) return;
         dragging = false;
         els.dynamometerGroup.style.cursor = 'grab';
       });
 
-      // Slider & Fine-tune Buttons
-      els.forceSlider.addEventListener('input', (e) => {
-        setPullForce(Number(e.target.value) / 100);
-      });
+      els.forceSlider.addEventListener('input', (e) => setForce(Number(e.target.value) / 100));
+      els.btnMinus.addEventListener('click', () => setForce(state.fPull - 0.01));
+      els.btnPlus.addEventListener('click', () => setForce(state.fPull + 0.01));
 
-      els.btnForceMinus.addEventListener('click', () => setPullForce(state.fPull - 0.01));
-      els.btnForcePlus.addEventListener('click', () => setPullForce(state.fPull + 0.01));
-
-      // Action Buttons
       els.btnStart.addEventListener('click', () => {
         state.isRunning = true;
         state.lastTime = performance.now();
-        updateAutoHint();
+        updateHint();
       });
-
       els.btnStop.addEventListener('click', () => {
         state.isRunning = false;
         state.motionState = 'READY';
-        setHint('Đã tạm dừng mô phỏng. Bấm Bắt đầu để tiếp tục.', 'neutral', 2500);
+        setHint('Đã tạm dừng mô phỏng.', 'neutral', 2000);
       });
-
       els.btnReset.addEventListener('click', () => {
         state.isRunning = false;
         state.v = 0;
@@ -1529,19 +1632,16 @@
         state.motionState = 'READY';
         state.stripHistory = [];
         setHint('Đã đặt lại vị trí và lực kế về 0,00 N.', 'neutral', 2000);
-        updateReadouts();
+        updateUI();
       });
-
       els.btnVectors.addEventListener('click', () => {
         state.showVectors = !state.showVectors;
-        els.btnVectors.classList.toggle('is-active', state.showVectors);
+        els.btnVectors.classList.toggle('is-on', state.showVectors);
         els.btnVectors.setAttribute('aria-pressed', String(state.showVectors));
-        els.btnVectors.textContent = state.showVectors ? 'Vectơ lực: Bật' : 'Vectơ lực: Tắt';
       });
 
-      // Experiment Switching
-      function switchExperiment(expNum) {
-        state.exp = expNum;
+      function switchExp(n) {
+        state.exp = n;
         state.isRunning = false;
         state.v = 0;
         state.posX = 130;
@@ -1549,321 +1649,193 @@
         state.fPull = 0;
         state.motionState = 'READY';
         state.stripHistory = [];
+        els.tabExp1.classList.toggle('active', n === 1);
+        els.tabExp2.classList.toggle('active', n === 2);
+        els.tabExp1.setAttribute('aria-selected', String(n === 1));
+        els.tabExp2.setAttribute('aria-selected', String(n === 2));
 
-        els.tabExp1.classList.toggle('active', expNum === 1);
-        els.tabExp1.setAttribute('aria-selected', String(expNum === 1));
-        els.tabExp2.classList.toggle('active', expNum === 2);
-        els.tabExp2.setAttribute('aria-selected', String(expNum === 2));
-
-        if (expNum === 1) {
+        if (n === 1) {
           state.blocks = 1;
-          els.varSelectorLabel.textContent = 'Bề mặt tiếp xúc (1 khối gỗ · N = 0,60 N)';
-          els.surfaceToggle.style.display = 'inline-flex';
-          els.blocksToggle.style.display = 'none';
-          els.drawerTitle.textContent = 'Sổ Lab — Thí nghiệm 1: Ảnh hưởng của bề mặt';
-          els.drawerExp1.style.display = 'block';
-          els.drawerExp2.style.display = 'none';
+          els.varLabel.textContent = 'Bề mặt:';
+          els.surfacePicker.style.display = 'inline-flex';
+          els.blocksPicker.style.display = 'none';
+          els.drawerTitle.textContent = 'Sổ Lab — TN 1: Bề mặt';
+          els.panelExp1.style.display = 'block';
+          els.panelExp2.style.display = 'none';
         } else {
           state.surface = 'wood';
-          els.varSelectorLabel.textContent = 'Số khối gỗ xếp chồng (Mặt Gỗ · μ = 0,25)';
-          els.surfaceToggle.style.display = 'none';
-          els.blocksToggle.style.display = 'inline-flex';
-          els.drawerTitle.textContent = 'Sổ Lab — Thí nghiệm 2: Ảnh hưởng của áp lực N';
-          els.drawerExp1.style.display = 'none';
-          els.drawerExp2.style.display = 'block';
+          els.varLabel.textContent = 'Số khối gỗ:';
+          els.surfacePicker.style.display = 'none';
+          els.blocksPicker.style.display = 'inline-flex';
+          els.drawerTitle.textContent = 'Sổ Lab — TN 2: Áp lực';
+          els.panelExp1.style.display = 'none';
+          els.panelExp2.style.display = 'block';
         }
-
         renderBlocks();
-        updateLabTables();
-        updateReadouts();
+        updateTables();
+        updateUI();
       }
 
-      els.tabExp1.addEventListener('click', () => switchExperiment(1));
-      els.tabExp2.addEventListener('click', () => switchExperiment(2));
+      els.tabExp1.addEventListener('click', () => switchExp(1));
+      els.tabExp2.addEventListener('click', () => switchExp(2));
 
-      // Surface & Blocks Selectors
-      els.surfaceToggle.querySelectorAll('.seg-btn').forEach((btn) => {
+      els.surfacePicker.querySelectorAll('.pill-opt').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.surface = btn.getAttribute('data-surface');
-          els.surfaceToggle.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
+          els.surfacePicker.querySelectorAll('.pill-opt').forEach((b) => b.classList.remove('active'));
           btn.classList.add('active');
-          state.v = 0;
-          state.posX = 130;
-          state.isRunning = false;
-          state.motionState = 'READY';
-          updateReadouts();
+          state.v = 0; state.posX = 130; state.isRunning = false; state.motionState = 'READY';
+          updateUI();
         });
       });
 
-      els.blocksToggle.querySelectorAll('.seg-btn').forEach((btn) => {
+      els.blocksPicker.querySelectorAll('.pill-opt').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.blocks = Number(btn.getAttribute('data-blocks'));
-          els.blocksToggle.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
+          els.blocksPicker.querySelectorAll('.pill-opt').forEach((b) => b.classList.remove('active'));
           btn.classList.add('active');
-          state.v = 0;
-          state.posX = 130;
-          state.isRunning = false;
-          state.motionState = 'READY';
+          state.v = 0; state.posX = 130; state.isRunning = false; state.motionState = 'READY';
           renderBlocks();
-          updateReadouts();
+          updateUI();
         });
       });
 
-      // Record Result (Strict STEADY check)
       els.btnRecord.addEventListener('click', () => {
         const fMs = getFms();
         if (!state.isRunning || state.motionState !== 'STEADY') {
-          if (!state.isRunning) {
-            setHint(`Chưa thể ghi: hãy bấm Bắt đầu và chỉnh lực kéo về gần ${fmt(fMs)} N để vật TRƯỢT ĐỀU.`, 'warn', 4000);
-          } else if (state.motionState === 'STATIC') {
-            setHint(`Chưa thể ghi: vật đang đứng yên. Tăng lực kéo thắng ma sát nghỉ (~${fmt(getFsMax())} N) rồi giữ ở ${fmt(fMs)} N.`, 'warn', 4000);
-          } else if (state.motionState === 'ACCEL') {
-            setHint(`Chưa thể ghi: vật đang nhanh dần. Giảm lực kéo về khoảng ${fmt(fMs)} N để vật TRƯỢT ĐỀU.`, 'warn', 4000);
-          } else {
-            setHint(`Chưa thể ghi: vật đang chậm dần. Tăng lực kéo lên khoảng ${fmt(fMs)} N để giữ TRƯỢT ĐỀU.`, 'warn', 4000);
-          }
+          setHint(`Hãy bấm Bắt đầu và chỉnh lực kéo vào vùng xanh (~${fmt(fMs)} N) để vật TRƯỢT ĐỀU trước khi ghi.`, 'warn', 3800);
           return;
         }
-
-        const measured = Math.round(state.fPull * 100) / 100;
+        const val = Math.round(state.fPull * 100) / 100;
         if (state.exp === 1) {
           const arr = state.exp1Data[state.surface];
           if (arr.length >= 3) {
-            const other = state.surface === 'wood' ? 'Giấy' : 'Gỗ';
-            setHint(`Đã đủ 3 lần đo trên mặt hiện tại. Hãy chuyển sang mặt ${other} hoặc mở Sổ Lab.`, 'steady', 3500);
+            setHint(`Đã đủ 3 lần đo mặt ${state.surface === 'wood' ? 'Gỗ' : 'Giấy'} — chuyển sang mặt còn lại hoặc mở Sổ Lab.`, 'steady', 3200);
             return;
           }
-          arr.push(measured);
-          setHint(`Đã ghi lần ${arr.length}/3 (${state.surface === 'wood' ? 'Gỗ' : 'Giấy'}): F_ms = ${fmt(measured)} N.`, 'steady', 3000);
+          arr.push(val);
+          setHint(`Đã ghi lần ${arr.length}/3 (${state.surface === 'wood' ? 'Gỗ' : 'Giấy'}): ${fmt(val)} N.`, 'steady', 2800);
         } else {
-          state.exp2Data[state.blocks] = measured;
-          setHint(`Đã ghi kết quả ${state.blocks} khối (N = ${fmt(getNormal())} N): F_ms = ${fmt(measured)} N.`, 'steady', 3000);
+          state.exp2Data[state.blocks] = val;
+          setHint(`Đã ghi ${state.blocks} khối (N = ${fmt(getN())} N): ${fmt(val)} N.`, 'steady', 2800);
         }
-        updateLabTables();
+        updateTables();
       });
 
-      // Lab Notebook Tables & Graph
-      function updateLabTables() {
-        // Count badge
-        const count1 = state.exp1Data.wood.length + state.exp1Data.paper.length;
-        const count2 = [1, 2, 3].filter((k) => state.exp2Data[k] !== null).length;
-        els.recordCount.textContent = String(state.exp === 1 ? count1 : count2);
+      function updateTables() {
+        const c1 = state.exp1Data.wood.length + state.exp1Data.paper.length;
+        const c2 = [1, 2, 3].filter((k) => state.exp2Data[k] !== null).length;
+        els.recordCount.textContent = String(state.exp === 1 ? c1 : c2);
 
-        // Exp 1 Table
-        const w = state.exp1Data.wood;
-        const p = state.exp1Data.paper;
-        ['w1', 'w2', 'w3'].forEach((id, i) => {
-          document.getElementById(id).textContent = w[i] !== undefined ? fmt(w[i]) : '—';
-        });
-        ['p1', 'p2', 'p3'].forEach((id, i) => {
-          document.getElementById(id).textContent = p[i] !== undefined ? fmt(p[i]) : '—';
-        });
+        const w = state.exp1Data.wood, p = state.exp1Data.paper;
+        ['w1', 'w2', 'w3'].forEach((id, i) => $(id).textContent = w[i] !== undefined ? fmt(w[i]) : '—');
+        ['p1', 'p2', 'p3'].forEach((id, i) => $(id).textContent = p[i] !== undefined ? fmt(p[i]) : '—');
         const wAvg = w.length ? w.reduce((a, b) => a + b, 0) / w.length : null;
         const pAvg = p.length ? p.reduce((a, b) => a + b, 0) / p.length : null;
-        document.getElementById('wAvg').textContent = wAvg !== null ? fmt(wAvg) : '—';
-        document.getElementById('pAvg').textContent = pAvg !== null ? fmt(pAvg) : '—';
-        document.getElementById('exp1Progress').textContent = `${count1}/6 lần đo`;
+        $('wAvg').textContent = wAvg !== null ? fmt(wAvg) : '—';
+        $('pAvg').textContent = pAvg !== null ? fmt(pAvg) : '—';
+        $('exp1Count').textContent = `${c1}/6 lần đo`;
+        $('exp1Conc').innerHTML = (w.length === 3 && p.length === 3)
+          ? `<strong>Nhận xét:</strong> Cùng áp lực N = 0,60 N, ma sát trượt trên mặt Giấy (${fmt(pAvg)} N) lớn hơn mặt Gỗ (${fmt(wAvg)} N). Lực ma sát trượt phụ thuộc vào vật liệu và tình trạng mặt tiếp xúc.`
+          : 'Đo đủ 3 lần trên mặt Gỗ và 3 lần trên mặt Giấy ở trạng thái <strong>TRƯỢT ĐỀU</strong> để tự động tính trung bình và rút nhận xét.';
 
-        const exp1Conc = document.getElementById('exp1Conclusion');
-        if (w.length === 3 && p.length === 3) {
-          exp1Conc.innerHTML = `<strong>Nhận xét:</strong> Với cùng áp lực N = 0,60 N, lực ma sát trượt trên mặt Giấy (${fmt(pAvg)} N) lớn hơn trên mặt Gỗ (${fmt(wAvg)} N). Độ lớn lực ma sát trượt phụ thuộc vào vật liệu và tình trạng của hai mặt tiếp xúc.`;
-        } else {
-          exp1Conc.innerHTML = 'Đo đủ 3 lần trên mặt Gỗ và 3 lần trên mặt Giấy ở trạng thái <strong>TRƯỢT ĐỀU</strong> để hệ thống tính trung bình và rút nhận xét.';
-        }
-
-        // Exp 2 Table
-        const normals = { 1: 0.60, 2: 1.20, 3: 1.80 };
+        const Ns = { 1: 0.60, 2: 1.20, 3: 1.80 };
         [1, 2, 3].forEach((k) => {
           const val = state.exp2Data[k];
-          document.getElementById(`n${k}Val`).textContent = val !== null ? fmt(val) : '—';
-          document.getElementById(`n${k}Ratio`).textContent = val !== null ? fmt(val / normals[k]) : '—';
+          $(`n${k}Val`).textContent = val !== null ? fmt(val) : '—';
+          $(`n${k}Ratio`).textContent = val !== null ? fmt(val / Ns[k]) : '—';
         });
-        document.getElementById('exp2Progress').textContent = `${count2}/3 mức N`;
-
-        const exp2Conc = document.getElementById('exp2Conclusion');
-        if (count2 === 3) {
-          exp2Conc.innerHTML = `<strong>Nhận xét:</strong> Đồ thị F<sub>ms</sub> – N là đường thẳng đi qua gốc tọa độ. Khi áp lực N tăng lên 2 lần, 3 lần thì độ lớn lực ma sát trượt cũng tăng tương ứng. Vậy F<sub>ms</sub> tỉ lệ thuận với áp lực N (F<sub>ms</sub> = μN).`;
-        } else {
-          exp2Conc.innerHTML = 'Ghi kết quả ở cả 3 mức áp lực (0,60 N; 1,20 N; 1,80 N) khi vật đang <strong>TRƯỢT ĐỀU</strong> để vẽ đồ thị và rút nhận xét.';
-        }
-
-        drawFnChart();
+        $('exp2Count').textContent = `${c2}/3 mức N`;
+        $('exp2Conc').innerHTML = c2 === 3
+          ? '<strong>Nhận xét:</strong> Đồ thị F<sub>ms</sub> – N là đường thẳng qua gốc tọa độ. Khi N tăng 2 lần, 3 lần thì F<sub>ms</sub> tăng tương ứng: <strong>F<sub>ms</sub> = μN</strong>.'
+          : 'Ghi kết quả ở cả 3 mức áp lực (0,60 N; 1,20 N; 1,80 N) khi vật đang <strong>TRƯỢT ĐỀU</strong> để vẽ đồ thị và rút nhận xét.';
+        drawChart();
       }
 
-      // Draw F_ms vs N Chart in Drawer
-      let chartPointsScreen = [];
-      function drawFnChart() {
+      let ptsScreen = [];
+      function drawChart() {
         const canvas = els.fnChart;
         const dpr = window.devicePixelRatio || 1;
         const rect = canvas.getBoundingClientRect();
-        if (rect.width === 0 || rect.height === 0) return;
-
+        if (!rect.width || !rect.height) return;
         canvas.width = Math.floor(rect.width * dpr);
         canvas.height = Math.floor(rect.height * dpr);
         const ctx = canvas.getContext('2d');
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        const w = rect.width;
-        const h = rect.height;
-        const pad = { top: 20, right: 24, bottom: 34, left: 46 };
-        const pw = w - pad.left - pad.right;
-        const ph = h - pad.top - pad.bottom;
+        const w = rect.width, h = rect.height;
+        const pad = { t: 20, r: 22, b: 32, l: 44 };
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const toX = (n) => pad.l + (n / 2.0) * pw;
+        const toY = (f) => pad.t + ph - (f / 0.6) * ph;
 
         ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = '#2a2f37'; ctx.lineWidth = 1;
+        [0.6, 1.2, 1.8].forEach((n) => { ctx.beginPath(); ctx.moveTo(toX(n), pad.t); ctx.lineTo(toX(n), pad.t + ph); ctx.stroke(); });
+        [0.15, 0.30, 0.45, 0.60].forEach((f) => { ctx.beginPath(); ctx.moveTo(pad.l, toY(f)); ctx.lineTo(pad.l + pw, toY(f)); ctx.stroke(); });
 
-        const maxN = 2.0;
-        const maxF = 0.6;
-        const toX = (n) => pad.left + (n / maxN) * pw;
-        const toY = (f) => pad.top + ph - (f / maxF) * ph;
+        ctx.strokeStyle = '#8b929d'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
 
-        // Grid
-        ctx.strokeStyle = '#e5e0d5';
-        ctx.lineWidth = 1;
-        [0.6, 1.2, 1.8].forEach((n) => {
-          const x = toX(n);
-          ctx.beginPath();
-          ctx.moveTo(x, pad.top);
-          ctx.lineTo(x, pad.top + ph);
-          ctx.stroke();
-        });
-        [0.15, 0.30, 0.45, 0.60].forEach((f) => {
-          const y = toY(f);
-          ctx.beginPath();
-          ctx.moveTo(pad.left, y);
-          ctx.lineTo(pad.left + pw, y);
-          ctx.stroke();
-        });
-
-        // Axes
-        ctx.strokeStyle = '#181815';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(pad.left, pad.top);
-        ctx.lineTo(pad.left, pad.top + ph);
-        ctx.lineTo(pad.left + pw, pad.top + ph);
-        ctx.stroke();
-
-        // Axis labels
-        ctx.fillStyle = '#646057';
-        ctx.font = '11px ui-monospace, monospace';
-        ctx.textAlign = 'center';
-        [0, 0.6, 1.2, 1.8].forEach((n) => {
-          ctx.fillText(fmt(n), toX(n), pad.top + ph + 16);
-        });
-        ctx.fillText('N (N)', pad.left + pw / 2, h - 4);
-
+        ctx.fillStyle = '#a0a6ad'; ctx.font = '11px ui-monospace, monospace'; ctx.textAlign = 'center';
+        [0, 0.6, 1.2, 1.8].forEach((n) => ctx.fillText(fmt(n), toX(n), pad.t + ph + 16));
+        ctx.fillText('N (N)', pad.l + pw / 2, h - 4);
         ctx.textAlign = 'right';
-        [0, 0.15, 0.30, 0.45].forEach((f) => {
-          ctx.fillText(fmt(f), pad.left - 6, toY(f) + 4);
-        });
-        ctx.textAlign = 'left';
-        ctx.fillText('F_ms (N)', pad.left + 4, pad.top - 6);
+        [0, 0.15, 0.30, 0.45].forEach((f) => ctx.fillText(fmt(f), pad.l - 6, toY(f) + 4));
+        ctx.textAlign = 'left'; ctx.fillText('F_ms (N)', pad.l + 4, pad.t - 6);
 
-        // Collect points
-        const normals = { 1: 0.60, 2: 1.20, 3: 1.80 };
-        const pts = [];
-        [1, 2, 3].forEach((k) => {
-          if (state.exp2Data[k] !== null) {
-            pts.push({ n: normals[k], f: state.exp2Data[k] });
-          }
-        });
-
-        // Trendline through origin (y = k * x)
-        if (pts.length >= 1) {
-          const sumNF = pts.reduce((acc, p) => acc + p.n * p.f, 0);
-          const sumNN = pts.reduce((acc, p) => acc + p.n * p.n, 0);
+        const Ns = { 1: 0.60, 2: 1.20, 3: 1.80 };
+        const pts = [1, 2, 3].filter((k) => state.exp2Data[k] !== null).map((k) => ({ n: Ns[k], f: state.exp2Data[k] }));
+        if (pts.length) {
+          const sumNF = pts.reduce((a, p) => a + p.n * p.f, 0);
+          const sumNN = pts.reduce((a, p) => a + p.n * p.n, 0);
           const slope = sumNN > 0 ? sumNF / sumNN : 0.25;
-          ctx.save();
-          ctx.strokeStyle = '#1e4d6b';
-          ctx.lineWidth = 1.6;
-          ctx.setLineDash([4, 4]);
-          ctx.beginPath();
-          ctx.moveTo(toX(0), toY(0));
-          ctx.lineTo(toX(1.95), toY(slope * 1.95));
-          ctx.stroke();
-          ctx.restore();
+          ctx.save(); ctx.strokeStyle = '#4ea8a6'; ctx.lineWidth = 1.8; ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(toX(0), toY(0)); ctx.lineTo(toX(1.95), toY(slope * 1.95)); ctx.stroke(); ctx.restore();
         }
-
-        // Plot points
-        chartPointsScreen = pts.map((p) => ({
-          x: toX(p.n),
-          y: toY(p.f),
-          n: p.n,
-          f: p.f
-        }));
-
-        chartPointsScreen.forEach((pt) => {
-          ctx.fillStyle = '#c84b31';
-          ctx.strokeStyle = '#181815';
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
+        ptsScreen = pts.map((p) => ({ x: toX(p.n), y: toY(p.f), n: p.n, f: p.f }));
+        ptsScreen.forEach((pt) => {
+          ctx.fillStyle = '#d96b52'; ctx.strokeStyle = '#16181d'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         });
       }
 
-      // Interactive Tooltip on F_ms - N Chart
       els.fnChart.addEventListener('pointermove', (e) => {
-        const rect = els.fnChart.getBoundingClientRect();
-        const mx = e.clientX - rect.left;
-        const my = e.clientY - rect.top;
-        let hit = null;
-        for (const pt of chartPointsScreen) {
-          const dist = Math.hypot(pt.x - mx, pt.y - my);
-          if (dist < 18) {
-            hit = pt;
-            break;
-          }
-        }
+        const r = els.fnChart.getBoundingClientRect();
+        const mx = e.clientX - r.left, my = e.clientY - r.top;
+        const hit = ptsScreen.find((p) => Math.hypot(p.x - mx, p.y - my) < 20);
         if (hit) {
-          els.chartTooltip.style.display = 'block';
-          els.chartTooltip.style.left = `${Math.min(rect.width - 120, Math.max(8, hit.x + 10))}px`;
-          els.chartTooltip.style.top = `${Math.max(8, hit.y - 28)}px`;
-          els.chartTooltip.textContent = `N = ${fmt(hit.n)} N · F_ms = ${fmt(hit.f)} N`;
+          els.chartTip.style.display = 'block';
+          els.chartTip.style.left = `${Math.min(r.width - 140, Math.max(8, hit.x + 10))}px`;
+          els.chartTip.style.top = `${Math.max(8, hit.y - 30)}px`;
+          els.chartTip.textContent = `N = ${fmt(hit.n)} · F_ms = ${fmt(hit.f)} N`;
         } else {
-          els.chartTooltip.style.display = 'none';
+          els.chartTip.style.display = 'none';
         }
       });
+      els.fnChart.addEventListener('pointerleave', () => els.chartTip.style.display = 'none');
 
-      els.fnChart.addEventListener('pointerleave', () => {
-        els.chartTooltip.style.display = 'none';
-      });
-
-      // Drawer Open/Close
-      function setDrawer(open) {
+      const setDrawer = (open) => {
         els.labDrawer.classList.toggle('open', open);
         els.drawerBackdrop.classList.toggle('open', open);
         els.labDrawer.setAttribute('aria-hidden', String(!open));
-        if (open) {
-          setTimeout(drawFnChart, 60);
-        }
-      }
-
+        if (open) setTimeout(drawChart, 60);
+      };
       els.btnOpenDrawer.addEventListener('click', () => setDrawer(true));
       els.btnCloseDrawer.addEventListener('click', () => setDrawer(false));
       els.drawerBackdrop.addEventListener('click', () => setDrawer(false));
-
       els.btnClearData.addEventListener('click', () => {
-        if (state.exp === 1) {
-          state.exp1Data = { wood: [], paper: [] };
-        } else {
-          state.exp2Data = { 1: null, 2: null, 3: null };
-        }
-        updateLabTables();
+        if (state.exp === 1) state.exp1Data = { wood: [], paper: [] };
+        else state.exp2Data = { 1: null, 2: null, 3: null };
+        updateTables();
       });
-
       window.addEventListener('resize', () => {
-        if (els.labDrawer.classList.contains('open')) {
-          drawFnChart();
-        }
+        if (els.labDrawer.classList.contains('open')) drawChart();
       });
 
-      // Init
-      buildDynamometerTicks();
+      buildTicks();
       renderBlocks();
-      updateLabTables();
-      updateReadouts();
+      updateTables();
+      updateUI();
       requestAnimationFrame(loop);
     })();
   </script>
